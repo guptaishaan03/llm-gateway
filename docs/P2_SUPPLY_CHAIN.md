@@ -37,3 +37,14 @@ wrong-order answer — the failure mode that makes teams afraid of caching.
 Point one ops workflow (order-status is the safest first) at the gateway,
 run the customer's own golden set through the eval gate, and report hit
 rate / cost saved / entity errors weekly from /metrics.
+
+## Update (2026-12-10): the agent layer now exists
+The customer-side system has been built as its own repo:
+**[supply-chain-ops-agents](https://github.com/guptaishaan03/supply-chain-ops-agents)**
+(OpsGraph) — five perceptive ops agents (order processing, delivery
+coordination, labor optimisation, ops analyst, shipping Q&A) on a
+versioned Context Layer, with a validation layer and human-in-the-loop
+queue, running their LLM calls through this gateway. Scenario evals
+grade end state (7/7); 11 tests. The pair together is the full P2
+story: the agents create exactly the repetitive, entity-heavy traffic
+this gateway's entity-guarded cache is measured on.
