@@ -11,6 +11,7 @@ import time
 from collections import OrderedDict
 from dataclasses import dataclass
 from .embeddings import Embedder, cosine
+from .entities import entity_signature
 
 @dataclass
 class CacheEntry:
@@ -19,6 +20,7 @@ class CacheEntry:
     response: str
     provider: str
     created_at: float
+    signature: tuple[str, ...] = ()
     hits: int = 0
 
 class SemanticCache:
@@ -34,12 +36,15 @@ class SemanticCache:
 
     def get(self, prompt: str) -> CacheEntry | None:
         emb = self.embedder.embed(prompt)
+        sig = entity_signature(prompt)
         now = time.time()
         best, best_sim = None, -1.0
         for key, entry in list(self._store.items()):
             if now - entry.created_at > self.ttl_s:
                 del self._store[key]
                 continue
+            if entry.signature != sig:
+                continue  # entity guard: never serve another entity's answer
             sim = cosine(emb, entry.embedding)
             if sim > best_sim:
                 best, best_sim = entry, sim
@@ -54,7 +59,8 @@ class SemanticCache:
     def put(self, prompt: str, response: str, provider: str) -> None:
         self._store[prompt] = CacheEntry(
             prompt=prompt, embedding=self.embedder.embed(prompt),
-            response=response, provider=provider, created_at=time.time())
+            response=response, provider=provider, created_at=time.time(),
+            signature=entity_signature(prompt))
         self._store.move_to_end(prompt)
         while len(self._store) > self.max_entries:
             self._store.popitem(last=False)

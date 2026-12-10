@@ -1,0 +1,20 @@
+{"prompt": "What is the status of order ORD-1001?", "expect_contains": "ORD-1001"}
+{"prompt": "Where is order ORD-3456 right now?", "expect_contains": "ORD-3456"}
+{"prompt": "Track shipment SHP-7777, where is it?", "expect_contains": "SHP-7777"}
+{"prompt": "What is the status of shipment SHP-2210?", "expect_contains": "SHP-2210"}
+{"prompt": "When will order ORD-1001 arrive? What is the delivery ETA?", "expect_contains": "business days"}
+{"prompt": "What is the ETA for shipment SHP-7777?", "expect_contains": "business days"}
+{"prompt": "How many units of SKU-5001 are in stock?", "expect_contains": "units available"}
+{"prompt": "Check inventory availability for SKU-9002", "expect_contains": "SKU-9002"}
+{"prompt": "Is purchase order PO-4400 approved? What is its status?", "expect_contains": "PO-4400"}
+{"prompt": "What does TMS stand for?", "expect_contains": "Transportation Management System"}
+{"prompt": "What does WMS stand for?", "expect_contains": "Warehouse Management System"}
+{"prompt": "What is a bill of lading?", "expect_contains": "bill of lading"}
+{"prompt": "Explain cross-docking in a warehouse", "expect_contains": "Cross-docking"}
+{"prompt": "What is a 3PL?", "expect_contains": "third-party logistics"}
+{"prompt": "Define lead time for orders", "expect_contains": "Lead time"}
+{"prompt": "Create order for 40 chairs to the Denver store", "expect_contains": "Order entry confirmed"}
+{"prompt": "Place a new order for 120 pallets of packaging film", "expect_contains": "Order entry confirmed"}
+{"prompt": "What is the status of order ORD-2002?", "expect_contains": "ORD-2002"}
+{"prompt": "How many units of SKU-5001 are available in inventory?", "expect_contains": "SKU-5001"}
+{"prompt": "Track TRK-31415, where is it?", "expect_contains": "TRK-31415"}

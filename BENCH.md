@@ -54,3 +54,23 @@ overload into higher p95.
   semaphore, not the provider, is the throughput ceiling in v1.
 - Semantic cache lookup is a linear scan over entries (384-dim cosine);
   fine at 512 entries, needs an ANN index (e.g. hnswlib/faiss) at scale.
+
+## P2 run — supply-chain ops traffic, cache ON vs OFF (2026-12-09)
+Command: `python loadtest/ops_bench.py --requests 600` (in-process A/B;
+cache OFF = similarity threshold 2.0, the naive pay-full-price baseline;
+traffic = status/ETA/inventory/PO questions over 24 entities in multiple
+paraphrases; every response verified against the entity asked).
+Raw output: `results/ops_bench.json`.
+
+| Metric | Cache ON | Cache OFF |
+|---|---|---|
+| Provider calls | **58** | 600 |
+| Cache hit rate | **90.3%** | 0% |
+| Entity errors (wrong entity's answer) | **0** | 0 |
+| Total cost (mock pricing) | $0.0054 | $0.0551 |
+| Cost per 1k requests | $0.0091 | $0.0919 |
+| Avg latency | 2.19 ms | 20.96 ms |
+
+**Cost saving: 90.1%. Provider-call reduction: 90.3%.** The entity guard
+is what makes this safe: without it, the same hit rate would come with
+wrong-order answers; the bench counts those as errors, and there are none.

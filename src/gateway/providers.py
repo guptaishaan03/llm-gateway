@@ -36,6 +36,56 @@ class ProviderResult:
 def estimate_tokens(text: str) -> int:
     return max(1, round(len(text) / 4))
 
+
+# --- Supply-chain ops responder (P2 target lane) ---------------------------
+# Deterministic per-entity answers: the same order/shipment/SKU always gets
+# the same answer (derived from a hash of its ID), different entities get
+# different answers. This is what makes the entity-guarded cache testable:
+# a wrong cache hit is *visible* as the wrong entity's status.
+import hashlib as _hashlib
+from .entities import entity_signature as _sig
+
+_OPS_STATUSES = ["Processing at origin warehouse", "In transit",
+                 "Out for delivery", "Delayed at regional hub", "Delivered"]
+_OPS_KNOWLEDGE = [
+    (("tms", "stand"), "TMS stands for Transportation Management System."),
+    (("wms", "stand"), "WMS stands for Warehouse Management System."),
+    (("bill of lading",), "A bill of lading is the carrier contract and receipt for a shipment, listing goods, origin, and destination."),
+    (("cross-dock",), "Cross-docking moves goods directly from inbound to outbound transport with minimal warehouse storage time."),
+    (("3pl",), "A 3PL is a third-party logistics provider that handles warehousing, fulfilment, or transport for a shipper."),
+    (("lead time",), "Lead time is the elapsed time between placing an order and receiving it."),
+]
+
+def _hash_int(text: str) -> int:
+    return int(_hashlib.md5(text.encode()).hexdigest()[:6], 16)
+
+def ops_response(prompt: str) -> str | None:
+    low = prompt.lower()
+    sig = _sig(prompt)
+    entity = sig[0] if sig else None
+    for keys, answer in _OPS_KNOWLEDGE:
+        if all(k in low for k in keys):
+            return answer
+    if entity and entity.startswith("ORD") and ("status" in low or "where" in low or "track" in low):
+        status = _OPS_STATUSES[_hash_int(entity) % len(_OPS_STATUSES)]
+        return f"Order {entity}: status is {status}."
+    if entity and (entity.startswith("SHP") or entity.startswith("TRK")) and ("status" in low or "where" in low or "track" in low):
+        status = _OPS_STATUSES[_hash_int(entity) % len(_OPS_STATUSES)]
+        return f"Shipment {entity}: status is {status}."
+    if entity and ("eta" in low or "arrive" in low or "delivery" in low or "when" in low):
+        days = 1 + _hash_int(entity + "eta") % 6
+        return f"{entity}: estimated delivery in {days} business days."
+    if entity and entity.startswith("SKU") and ("stock" in low or "inventory" in low or "available" in low or "how many" in low):
+        qty = _hash_int(entity) % 500
+        return f"SKU {entity}: {qty} units available in warehouse stock."
+    if entity and entity.startswith("PO") and ("status" in low or "approved" in low):
+        state = "approved" if _hash_int(entity) % 2 == 0 else "pending approval"
+        return f"Purchase order {entity}: {state}."
+    if "create order" in low or "place order" in low or "new order" in low:
+        oid = f"ORD-{1000 + _hash_int(low) % 9000}"
+        return f"Order entry confirmed: created order {oid} and sent it to the warehouse queue."
+    return None
+
 class MockProvider:
     # price per 1k tokens (in, out) — illustrative, used for cost telemetry
     PRICES = {"mock-primary": (0.002, 0.006), "mock-secondary": (0.001, 0.003)}
@@ -54,11 +104,12 @@ class MockProvider:
             self.failures += 1
             raise ProviderError(f"{self.name}: simulated provider failure")
         low = prompt.lower()
-        text = None
-        for keys, answer in _KNOWLEDGE:
-            if all(k in low for k in keys):
-                text = answer
-                break
+        text = ops_response(prompt)
+        if text is None:
+            for keys, answer in _KNOWLEDGE:
+                if all(k in low for k in keys):
+                    text = answer
+                    break
         if text is None:
             text = f"[{self.name}] Deterministic response to: {prompt.strip()[:120]}"
         return ProviderResult(

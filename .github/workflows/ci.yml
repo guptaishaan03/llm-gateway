@@ -10,3 +10,5 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
       - run: python evals/run_eval.py --gate 1.0
+      - run: python evals/run_eval.py --golden evals/ops_golden.jsonl --gate 1.0
+      - run: python loadtest/ops_bench.py --requests 120

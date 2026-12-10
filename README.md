@@ -29,6 +29,13 @@ python evals/run_eval.py           # golden-set regression gate (CI runs this)
 python loadtest/load_test.py --requests 300 --concurrency 20   # needs server running
 ```
 
+## P2 target: supply-chain ops agents
+v2 targets supply-chain ops agents (Pedestal AI / Modern Industrials
+lane) — see [docs/P2_SUPPLY_CHAIN.md](docs/P2_SUPPLY_CHAIN.md). Headline:
+entity-guarded semantic caching cuts provider calls **90.3%** and cost
+**90.1%** on realistic ops traffic with **0 wrong-entity answers**
+([BENCH.md](BENCH.md)).
+
 ## Design
 See [ARCHITECTURE.md](ARCHITECTURE.md) — request path, 12 alternatives
 considered, a decision log citing Kleppmann (*DDIA*) and Huyen (*Designing
