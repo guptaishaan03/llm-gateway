@@ -1,0 +1,51 @@
+{
+  "requests": 240,
+  "concurrency": 60,
+  "wall_s": 6.01,
+  "throughput_rps": 39.9,
+  "errors": 41,
+  "client_cache_hits": 63,
+  "latency_ms_client": {
+    "p50": 995.45,
+    "p95": 2786.07,
+    "p99": 2884.99
+  },
+  "server_metrics": {
+    "requests_total": 240,
+    "requests_ok": 199,
+    "errors": 0,
+    "rate_limited": 0,
+    "backpressure_rejected": 41,
+    "cache_hits": 63,
+    "latency_ms": {
+      "p50": 216.35,
+      "p95": 1810.18,
+      "p99": 1900.18
+    },
+    "tokens_in": 1937,
+    "tokens_out": 3273,
+    "cost_usd_total": 0.023512,
+    "cache": {
+      "entries": 130,
+      "hits": 63,
+      "misses": 177,
+      "hit_rate": 0.2625,
+      "threshold": 0.82
+    },
+    "fallbacks": 0,
+    "rate_limiter_rejected": 0,
+    "queue_waiting": 0,
+    "providers": {
+      "mock-primary": {
+        "calls": 136,
+        "failures": 0,
+        "breaker_open": false
+      },
+      "mock-secondary": {
+        "calls": 0,
+        "failures": 0,
+        "breaker_open": false
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{"prompt": "What is the capital of France?", "expect_contains": "Paris"}
+{"prompt": "What is the capital of Japan?", "expect_contains": "Tokyo"}
+{"prompt": "What is 2 + 2?", "expect_contains": "4"}
+{"prompt": "At what temperature does water boil?", "expect_contains": "100"}
+{"prompt": "Explain photosynthesis briefly", "expect_contains": "Photosynthesis"}
+{"prompt": "Tell me about semantic caching in LLM gateways", "expect_contains": "Deterministic response"}

@@ -1,0 +1,42 @@
+# llm-gateway — LLM Gateway / Agent Runtime
+
+A production-grade LLM gateway service: **semantic caching, per-client rate
+limiting, a bounded queue with backpressure, provider fallback with circuit
+breakers, and per-request cost/latency telemetry** — with an **eval harness
+as a CI regression gate** and **published load-test numbers**.
+
+Built as measured evidence for systems + AI-platform engineering: every
+headline claim in this README is backed by a test, a bench, or a number in
+[BENCH.md](BENCH.md).
+
+## Run it
+```bash
+pip install -e ".[dev]"
+uvicorn gateway.main:app --app-dir src --port 8000
+# or: docker build -t llm-gateway . && docker run -p 8000:8000 llm-gateway
+```
+
+```bash
+curl -X POST localhost:8000/v1/chat -H 'Content-Type: application/json' \
+  -d '{"prompt": "What is the capital of France?", "client_id": "demo"}'
+curl localhost:8000/metrics   # p50/p95/p99, cache hit rate, cost, per-provider health
+```
+
+## Verify it
+```bash
+pytest -q                          # cache, rate limit, fallback, breaker, telemetry
+python evals/run_eval.py           # golden-set regression gate (CI runs this)
+python loadtest/load_test.py --requests 300 --concurrency 20   # needs server running
+```
+
+## Design
+See [ARCHITECTURE.md](ARCHITECTURE.md) — request path, 12 alternatives
+considered, a decision log citing Kleppmann (*DDIA*) and Huyen (*Designing
+ML Systems*) per decision, a failure log, and honest limits (in-memory v1,
+mock providers for reproducible benches, Redis/auth/streaming as scoped
+next steps).
+
+## Endpoints
+- `POST /v1/chat` — `{prompt, client_id}` → `{response, provider, cache_hit, cost_usd, latency_ms}`; `429` rate-limited, `503` backpressure, `502` all providers down
+- `GET /metrics` — request counts, latency percentiles, cache stats, token/cost totals, provider health
+- `GET /health`

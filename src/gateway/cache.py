@@ -1,0 +1,67 @@
+"""Semantic cache: cosine-similarity lookup over embedded prompts.
+
+Design (Kleppmann, DDIA ch.3 — storage/retrieval trade-offs; Huyen,
+Designing ML Systems ch.6 — inference caching): exact-match caching misses
+paraphrases; semantic caching trades a small false-hit risk (bounded by the
+similarity threshold + TTL) for a large hit rate on agent traffic, which is
+highly repetitive. LRU eviction bounds memory; TTL bounds staleness.
+"""
+from __future__ import annotations
+import time
+from collections import OrderedDict
+from dataclasses import dataclass
+from .embeddings import Embedder, cosine
+
+@dataclass
+class CacheEntry:
+    prompt: str
+    embedding: list[float]
+    response: str
+    provider: str
+    created_at: float
+    hits: int = 0
+
+class SemanticCache:
+    def __init__(self, embedder: Embedder, threshold: float = 0.82,
+                 max_entries: int = 512, ttl_s: float = 3600.0):
+        self.embedder = embedder
+        self.threshold = threshold
+        self.max_entries = max_entries
+        self.ttl_s = ttl_s
+        self._store: "OrderedDict[str, CacheEntry]" = OrderedDict()
+        self.hits = 0
+        self.misses = 0
+
+    def get(self, prompt: str) -> CacheEntry | None:
+        emb = self.embedder.embed(prompt)
+        now = time.time()
+        best, best_sim = None, -1.0
+        for key, entry in list(self._store.items()):
+            if now - entry.created_at > self.ttl_s:
+                del self._store[key]
+                continue
+            sim = cosine(emb, entry.embedding)
+            if sim > best_sim:
+                best, best_sim = entry, sim
+        if best is not None and best_sim >= self.threshold:
+            best.hits += 1
+            self.hits += 1
+            self._store.move_to_end(best.prompt)
+            return best
+        self.misses += 1
+        return None
+
+    def put(self, prompt: str, response: str, provider: str) -> None:
+        self._store[prompt] = CacheEntry(
+            prompt=prompt, embedding=self.embedder.embed(prompt),
+            response=response, provider=provider, created_at=time.time())
+        self._store.move_to_end(prompt)
+        while len(self._store) > self.max_entries:
+            self._store.popitem(last=False)
+
+    def stats(self) -> dict:
+        total = self.hits + self.misses
+        return {"entries": len(self._store), "hits": self.hits,
+                "misses": self.misses,
+                "hit_rate": round(self.hits / total, 4) if total else 0.0,
+                "threshold": self.threshold}
