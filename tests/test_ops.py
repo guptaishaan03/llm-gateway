@@ -36,3 +36,23 @@ def test_order_entry_creates_confirmation():
     gw = Gateway()
     s, b, _ = run(gw.handle_chat(ChatRequest(prompt="Create order for 40 chairs to the Denver store")))
     assert s == 200 and "Order entry confirmed" in b["response"]
+
+def test_cache_invalidation_by_entity_type_and_all():
+    from gateway.cache import SemanticCache
+    from gateway.embeddings import HashingEmbedder
+    c = SemanticCache(HashingEmbedder())
+    c.put("What is the status of order ORD-1001?", "shipped", "mock")
+    c.put("Where is shipment SHP-3001?", "in transit", "mock")
+    assert c.invalidate(entity_type="ORD") == 1
+    assert c.get("Where is shipment SHP-3001?") is not None   # SHP partition untouched
+    assert c.invalidate(entity_type="ORD") == 0               # already gone
+    assert c.invalidate(all_entries=True) == 1
+    assert c.stats()["invalidations"] == 2
+
+def test_invalidate_endpoint():
+    from fastapi.testclient import TestClient
+    from gateway.main import create_app
+    client = TestClient(create_app())
+    client.post("/v1/chat", json={"prompt": "What is the status of order ORD-1001?", "client_id": "t"})
+    r = client.post("/v1/cache/invalidate", json={"entity_type": "ORD", "reason": "context v3 published"})
+    assert r.status_code == 200 and r.json()["invalidated"] == 1

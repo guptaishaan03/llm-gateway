@@ -26,6 +26,11 @@ class ChatRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=8000)
     client_id: str = "default"
 
+class InvalidateRequest(BaseModel):
+    entity_type: str | None = None
+    all: bool = False
+    reason: str = ""
+
 class Gateway:
     def __init__(self, settings: Settings | None = None):
         self.settings = settings or Settings()
@@ -102,6 +107,11 @@ def create_app(gateway: Gateway | None = None) -> FastAPI:
                 req.client_id = key
         status, body, headers = await gw.handle_chat(req)
         return JSONResponse(status_code=status, content=body, headers=headers)
+
+    @app.post("/v1/cache/invalidate")
+    async def invalidate(req: InvalidateRequest):
+        n = gw.cache.invalidate(entity_type=req.entity_type, all_entries=req.all)
+        return {"invalidated": n, "reason": req.reason, "entries_remaining": len(gw.cache._store)}
 
     @app.get("/metrics")
     async def metrics():

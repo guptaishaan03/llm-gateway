@@ -33,6 +33,7 @@ class SemanticCache:
         self._store: "OrderedDict[str, CacheEntry]" = OrderedDict()
         self.hits = 0
         self.misses = 0
+        self.invalidations = 0
 
     def get(self, prompt: str) -> CacheEntry | None:
         emb = self.embedder.embed(prompt)
@@ -65,9 +66,32 @@ class SemanticCache:
         while len(self._store) > self.max_entries:
             self._store.popitem(last=False)
 
+    def invalidate(self, entity_type: str | None = None, all_entries: bool = False) -> int:
+        """Semantic invalidation (v3 item 3 / OpsGraph B4): drop cached
+        answers when the world changes — a business rule in the caller's
+        Context Layer was republished, so answers computed under the old
+        rule must never be served again. Scope: one entity type
+        (ORD, SHP, PO, SKU, INV, TRK) or everything. Returns the number
+        of entries removed."""
+        if all_entries:
+            n = len(self._store)
+            self._store.clear()
+            self.invalidations += n
+            return n
+        if not entity_type:
+            return 0
+        prefix = entity_type.upper() + "-"
+        doomed = [k for k, e in self._store.items()
+                  if any(sig.startswith(prefix) for sig in e.signature)]
+        for k in doomed:
+            del self._store[k]
+        self.invalidations += len(doomed)
+        return len(doomed)
+
     def stats(self) -> dict:
         total = self.hits + self.misses
         return {"entries": len(self._store), "hits": self.hits,
                 "misses": self.misses,
                 "hit_rate": round(self.hits / total, 4) if total else 0.0,
+                "invalidations": self.invalidations,
                 "threshold": self.threshold}

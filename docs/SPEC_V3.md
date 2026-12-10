@@ -1,5 +1,10 @@
 # SPEC V3 — Negative-hit reporting + pass^k eval gate
-Status: DRAFT for review (2026-12-10). Scope: v3 items 1 and 2 from
+Status: DRAFT — with one early landing: the cache-invalidation API
+(out of scope here, flagged as likely item 3) was built ahead of this
+spec on 2026-12-10 as part of the OpsGraph coverage build (B4):
+POST /v1/cache/invalidate (by entity type or all) + SemanticCache
+.invalidate(), with tests, verified end-to-end against OpsGraph's
+InvalidationBridge. Items 1 and 2 below remain unbuilt, as specced. for review (2026-12-10). Scope: v3 items 1 and 2 from
 docs/research/SYNTHESIS.md §2 only. Nothing else is in this spec.
 
 ## 1. Problem
