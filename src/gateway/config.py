@@ -11,5 +11,7 @@ class Settings:
     rate_refill_per_s: float = float(os.getenv("GW_RATE_REFILL", "5.0"))
     queue_max_waiting: int = int(os.getenv("GW_QUEUE_MAX", "32"))
     max_concurrency: int = int(os.getenv("GW_MAX_CONCURRENCY", "8"))
+    entity_guard: bool = os.getenv("GW_ENTITY_GUARD", "1") != "0"
+    intent_partition: bool = os.getenv("GW_INTENT_PARTITION", "0") == "1"
     breaker_fail_threshold: int = int(os.getenv("GW_BREAKER_FAILS", "3"))
     breaker_reset_s: float = float(os.getenv("GW_BREAKER_RESET", "30"))

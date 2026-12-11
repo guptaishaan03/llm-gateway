@@ -1,20 +1,20 @@
-{"prompt": "What is the status of order ORD-1001?", "expect_contains": "ORD-1001"}
-{"prompt": "Where is order ORD-3456 right now?", "expect_contains": "ORD-3456"}
-{"prompt": "Track shipment SHP-7777, where is it?", "expect_contains": "SHP-7777"}
-{"prompt": "What is the status of shipment SHP-2210?", "expect_contains": "SHP-2210"}
-{"prompt": "When will order ORD-1001 arrive? What is the delivery ETA?", "expect_contains": "business days"}
-{"prompt": "What is the ETA for shipment SHP-7777?", "expect_contains": "business days"}
-{"prompt": "How many units of SKU-5001 are in stock?", "expect_contains": "units available"}
-{"prompt": "Check inventory availability for SKU-9002", "expect_contains": "SKU-9002"}
-{"prompt": "Is purchase order PO-4400 approved? What is its status?", "expect_contains": "PO-4400"}
-{"prompt": "What does TMS stand for?", "expect_contains": "Transportation Management System"}
-{"prompt": "What does WMS stand for?", "expect_contains": "Warehouse Management System"}
-{"prompt": "What is a bill of lading?", "expect_contains": "bill of lading"}
-{"prompt": "Explain cross-docking in a warehouse", "expect_contains": "Cross-docking"}
-{"prompt": "What is a 3PL?", "expect_contains": "third-party logistics"}
-{"prompt": "Define lead time for orders", "expect_contains": "Lead time"}
-{"prompt": "Create order for 40 chairs to the Denver store", "expect_contains": "Order entry confirmed"}
-{"prompt": "Place a new order for 120 pallets of packaging film", "expect_contains": "Order entry confirmed"}
-{"prompt": "What is the status of order ORD-2002?", "expect_contains": "ORD-2002"}
-{"prompt": "How many units of SKU-5001 are available in inventory?", "expect_contains": "SKU-5001"}
-{"prompt": "Track TRK-31415, where is it?", "expect_contains": "TRK-31415"}
+{"prompt": "What is the status of order ORD-1001?", "expect_contains": "ORD-1001", "variants": ["What is the status of order ORD-1001 please?", "Where is order ORD-1001 right now?", "Track order ORD-1001, what is its status?"], "grade": {"entity": "ORD-1001", "intent": "status"}}
+{"prompt": "Where is order ORD-3456 right now?", "expect_contains": "ORD-3456", "variants": ["What is the status of order ORD-3456?", "Track order ORD-3456, where is it?", "What is the status of order ORD-3456 please?"], "grade": {"entity": "ORD-3456", "intent": "status"}}
+{"prompt": "Track shipment SHP-7777, where is it?", "expect_contains": "SHP-7777", "variants": ["What is the status of shipment SHP-7777?", "Where is shipment SHP-7777 right now?", "Track shipment SHP-7777, what is its status?"], "grade": {"entity": "SHP-7777", "intent": "status"}}
+{"prompt": "What is the status of shipment SHP-2210?", "expect_contains": "SHP-2210", "variants": ["Where is shipment SHP-2210 right now?", "Track shipment SHP-2210, where is it?", "What is the status of shipment SHP-2210 please?"], "grade": {"entity": "SHP-2210", "intent": "status"}}
+{"prompt": "When will order ORD-1001 arrive? What is the delivery ETA?", "expect_contains": "business days", "variants": ["What is the ETA for order ORD-1001?", "When will ORD-1001 arrive?", "What is the delivery ETA for order ORD-1001?"], "grade": {"entity": "ORD-1001", "intent": "eta"}}
+{"prompt": "What is the ETA for shipment SHP-7777?", "expect_contains": "business days", "variants": ["When will shipment SHP-7777 arrive?", "What is the delivery ETA for shipment SHP-7777?", "When will SHP-7777 arrive? What is the delivery ETA?"], "grade": {"entity": "SHP-7777", "intent": "eta"}}
+{"prompt": "How many units of SKU-5001 are in stock?", "expect_contains": "units available", "variants": ["Check inventory availability for SKU-5001", "How many units of SKU-5001 are available?", "What is the inventory for SKU-5001?"], "grade": {"entity": "SKU-5001", "intent": "inventory"}}
+{"prompt": "Check inventory availability for SKU-9002", "expect_contains": "SKU-9002", "variants": ["How many units of SKU-9002 are in stock?", "How many units of SKU-9002 are available?", "What is the inventory for SKU-9002?"], "grade": {"entity": "SKU-9002", "intent": "inventory"}}
+{"prompt": "Is purchase order PO-4400 approved? What is its status?", "expect_contains": "PO-4400", "variants": ["What is the status of purchase order PO-4400?", "Is purchase order PO-4400 approved?", "Has purchase order PO-4400 been approved? What is its status?"], "grade": {"entity": "PO-4400", "intent": "po_status"}}
+{"prompt": "What does TMS stand for?", "expect_contains": "Transportation Management System", "variants": ["What does TMS stand for in logistics?", "TMS \u2014 what does it stand for?", "What does the abbreviation TMS stand for?"], "grade": {"entity": null, "intent": "knowledge"}}
+{"prompt": "What does WMS stand for?", "expect_contains": "Warehouse Management System", "variants": ["What does WMS stand for in warehousing?", "WMS \u2014 what does it stand for?", "What does the abbreviation WMS stand for?"], "grade": {"entity": null, "intent": "knowledge"}}
+{"prompt": "What is a bill of lading?", "expect_contains": "bill of lading", "variants": ["What is a bill of lading in shipping?", "Define bill of lading", "Explain what a bill of lading is"], "grade": {"entity": null, "intent": "knowledge"}}
+{"prompt": "Explain cross-docking in a warehouse", "expect_contains": "Cross-docking", "variants": ["What is cross-docking?", "Define cross-docking in a warehouse", "Explain cross-docking in logistics"], "grade": {"entity": null, "intent": "knowledge"}}
+{"prompt": "What is a 3PL?", "expect_contains": "third-party logistics", "variants": ["What is a 3PL provider?", "Define 3PL in logistics", "What does 3PL mean in supply chain?"], "grade": {"entity": null, "intent": "knowledge"}}
+{"prompt": "Define lead time for orders", "expect_contains": "Lead time", "variants": ["What is lead time?", "Define lead time", "Explain lead time for orders"], "grade": {"entity": null, "intent": "knowledge"}}
+{"prompt": "Create order for 40 chairs to the Denver store", "expect_contains": "Order entry confirmed", "variants": ["Place order for 40 chairs to the Denver store", "Place a new order for 40 chairs to the Denver store", "Create a new order for 40 chairs to the Denver store"], "grade": {"entity": null, "intent": "order_entry"}}
+{"prompt": "Place a new order for 120 pallets of packaging film", "expect_contains": "Order entry confirmed", "variants": ["Create order for 120 pallets of packaging film", "Place order for 120 pallets of packaging film", "Create a new order for 120 pallets of packaging film"], "grade": {"entity": null, "intent": "order_entry"}}
+{"prompt": "What is the status of order ORD-2002?", "expect_contains": "ORD-2002", "variants": ["Where is order ORD-2002 right now?", "Track order ORD-2002, where is it?", "What is the status of order ORD-2002 please?"], "grade": {"entity": "ORD-2002", "intent": "status"}}
+{"prompt": "How many units of SKU-5001 are available in inventory?", "expect_contains": "SKU-5001", "variants": ["How many units of SKU-5001 are in stock?", "Check inventory availability for SKU-5001", "What is the stock level for SKU-5001?"], "grade": {"entity": "SKU-5001", "intent": "inventory"}}
+{"prompt": "Track TRK-31415, where is it?", "expect_contains": "TRK-31415", "variants": ["What is the status of shipment TRK-31415?", "Where is shipment TRK-31415 right now?", "Track shipment TRK-31415, what is its status?"], "grade": {"entity": "TRK-31415", "intent": "status"}}

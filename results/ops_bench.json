@@ -1,15 +1,22 @@
 {
   "traffic_requests": 600,
   "cache_on": {
-    "cache": "on",
+    "cache": "guarded",
     "requests": 600,
     "provider_calls": 58,
     "cache_hits": 542,
     "cache_hit_rate": 0.9033,
+    "negative_hits": 0,
+    "negative_hit_rate": 0.0,
+    "nh_entity_by_type": {},
+    "nh_intent_by_type": {},
+    "nh_entity_total": 0,
+    "nh_intent_total": 0,
+    "oracle_mismatches": 0,
     "entity_errors": 0,
     "cost_usd_total": 0.005436,
     "cost_per_1k_requests_usd": 0.0091,
-    "avg_latency_ms": 2.19
+    "avg_latency_ms": 2.24
   },
   "cache_off": {
     "cache": "off",
@@ -17,10 +24,45 @@
     "provider_calls": 600,
     "cache_hits": 0,
     "cache_hit_rate": 0.0,
+    "negative_hits": 0,
+    "negative_hit_rate": 0.0,
+    "nh_entity_by_type": {},
+    "nh_intent_by_type": {},
+    "nh_entity_total": 0,
+    "nh_intent_total": 0,
+    "oracle_mismatches": 0,
     "entity_errors": 0,
     "cost_usd_total": 0.055124,
     "cost_per_1k_requests_usd": 0.0919,
-    "avg_latency_ms": 20.96
+    "avg_latency_ms": 20.97
+  },
+  "cache_unguarded": {
+    "cache": "unguarded",
+    "requests": 600,
+    "provider_calls": 9,
+    "cache_hits": 591,
+    "cache_hit_rate": 0.985,
+    "negative_hits": 492,
+    "negative_hit_rate": 0.8325,
+    "nh_entity_by_type": {
+      "ORD": 151,
+      "PO": 90,
+      "SHP": 125,
+      "SKU": 126
+    },
+    "nh_intent_by_type": {},
+    "nh_entity_total": 492,
+    "nh_intent_total": 0,
+    "oracle_mismatches": 0,
+    "entity_errors": 492,
+    "cost_usd_total": 0.000814,
+    "cost_per_1k_requests_usd": 0.0014,
+    "avg_latency_ms": 0.67
+  },
+  "guard_effect": {
+    "negative_hits_prevented": 492,
+    "nh_entity_prevented": 492,
+    "nh_intent_prevented": 0
   },
   "cost_saving_pct": 90.1,
   "provider_call_reduction_pct": 90.3

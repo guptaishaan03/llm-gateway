@@ -1,11 +1,15 @@
 # SPEC V3 — Negative-hit reporting + pass^k eval gate
-Status: DRAFT — with one early landing: the cache-invalidation API
-(out of scope here, flagged as likely item 3) was built ahead of this
-spec on 2026-12-10 as part of the OpsGraph coverage build (B4):
-POST /v1/cache/invalidate (by entity type or all) + SemanticCache
-.invalidate(), with tests, verified end-to-end against OpsGraph's
-InvalidationBridge. Items 1 and 2 below remain unbuilt, as specced. for review (2026-12-10). Scope: v3 items 1 and 2 from
-docs/research/SYNTHESIS.md §2 only. Nothing else is in this spec.
+Status: BUILT (2026-12-10). All acceptance gates hold: A1 adversarial
+tests green (unguarded NH-entity > 0, guarded = 0, all 7 intents
+covered); A2 pass^1 = pass^k = 1.0 at k=4, ORACLE_MISMATCH = 0, in CI;
+A3 BENCH.md v3 section published from results/ops_bench.json (unguarded
+arm: 492 negative hits, 83.25% of hits, all NH-entity; guard effect
+492); A4 not triggered — guarded NH-intent = 0, so the (entity, intent)
+partition was NOT shipped and the zero is published in BENCH.md. The
+pass^k gate additionally caught two classes the bench traffic could
+not (knowledge-topic twins, order-entry confirmations); both fixed and
+documented in BENCH.md. The cache-invalidation API (out of scope here)
+had already landed early via the OpsGraph B4 build.
 
 ## 1. Problem
 Two credibility holes in the current evidence:

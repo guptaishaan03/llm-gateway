@@ -36,7 +36,9 @@ class Gateway:
         self.settings = settings or Settings()
         s = self.settings
         self.cache = SemanticCache(HashingEmbedder(), threshold=s.cache_threshold,
-                                   max_entries=s.cache_max_entries, ttl_s=s.cache_ttl_s)
+                                   max_entries=s.cache_max_entries, ttl_s=s.cache_ttl_s,
+                                   entity_guard=s.entity_guard,
+                                   intent_partition=s.intent_partition)
         self.limiter = TokenBucketLimiter(capacity=s.rate_capacity,
                                           refill_per_s=s.rate_refill_per_s)
         self.providers = [MockProvider("mock-primary", latency_s=0.02),

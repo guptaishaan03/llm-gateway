@@ -15,7 +15,17 @@ import re
 
 _ENTITY = re.compile(r"\b(ORD|SHP|PO|SKU|INV|TRK)[-\s]?(\d{3,})\b", re.IGNORECASE)
 
+# Knowledge topics whose answers are as entity-specific as any order ID:
+# "What does TMS stand for?" and "What does WMS stand for?" differ by one
+# letter and have different correct answers, so the topic belongs in the
+# signature exactly like an entity ID (found by the v3 pass^k gate).
+_TOPICS = ("TMS", "WMS", "3PL")
+
 def entity_signature(text: str) -> tuple[str, ...]:
     """Sorted, normalised entity IDs mentioned in the text (may be empty)."""
     found = {f"{m.group(1).upper()}-{m.group(2)}" for m in _ENTITY.finditer(text)}
+    low = text.upper()
+    for t in _TOPICS:
+        if re.search(rf"\b{t}\b", low):
+            found.add(f"KB-{t}")
     return tuple(sorted(found))

@@ -1,0 +1,600 @@
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Where is order ORD-1000 right now?"}
+{"prompt": "What is the status of order ORD-1959 please?"}
+{"prompt": "What is the status of order ORD-1548?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "What is the status of order ORD-1137?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "What is the status of order ORD-1959?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "When will ORD-1959 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "What is the status of order ORD-1000 please?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "What is the status of shipment SHP-2422?"}
+{"prompt": "What is the status of order ORD-1548 please?"}
+{"prompt": "Track shipment SHP-2422, where is it?"}
+{"prompt": "When will ORD-1274 arrive? What is the delivery ETA?"}
+{"prompt": "Where is order ORD-1411 right now?"}
+{"prompt": "When will SHP-2633 arrive? What is the delivery ETA?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "Track shipment SHP-2844, where is it?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1137 please?"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "What is the status of order ORD-1959?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Where is order ORD-1685 right now?"}
+{"prompt": "Track shipment SHP-2633, where is it?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "When will ORD-1685 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1137 please?"}
+{"prompt": "Where is order ORD-1137 right now?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "When will ORD-1822 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "Where is order ORD-1959 right now?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "Track shipment SHP-2633, where is it?"}
+{"prompt": "When will ORD-1548 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1274?"}
+{"prompt": "What is the status of order ORD-1411 please?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Where is order ORD-1411 right now?"}
+{"prompt": "Track shipment SHP-3055, where is it?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "How many units of SKU-5346 are in stock?"}
+{"prompt": "How many units of SKU-5346 are in stock?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Where is order ORD-1548 right now?"}
+{"prompt": "What is the status of order ORD-1685?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "Where is order ORD-1411 right now?"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "What is the status of order ORD-1137 please?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "When will ORD-1274 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "When will ORD-1548 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "When will SHP-2000 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "What is the status of order ORD-1822 please?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "What is the status of order ORD-1411 please?"}
+{"prompt": "What is the status of order ORD-1959?"}
+{"prompt": "Track shipment SHP-2422, where is it?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "What is the status of order ORD-1000?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1959?"}
+{"prompt": "Where is order ORD-1137 right now?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "When will SHP-2000 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "When will ORD-1959 arrive? What is the delivery ETA?"}
+{"prompt": "Track shipment SHP-3055, where is it?"}
+{"prompt": "What is the status of order ORD-1411?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "What is the status of shipment SHP-2633?"}
+{"prompt": "What is the status of shipment SHP-3055?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "When will ORD-1137 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1411 please?"}
+{"prompt": "What is the status of order ORD-1822 please?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "When will ORD-1548 arrive? What is the delivery ETA?"}
+{"prompt": "Where is order ORD-1685 right now?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "When will ORD-1274 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "What is the status of order ORD-1137?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "When will ORD-1685 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5173"}
+{"prompt": "When will ORD-1822 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1137 please?"}
+{"prompt": "Track shipment SHP-2844, where is it?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1548 please?"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "What is the status of order ORD-1137?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1137?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "How many units of SKU-5346 are in stock?"}
+{"prompt": "What is the status of order ORD-1137?"}
+{"prompt": "What is the status of order ORD-1685?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2844, where is it?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Where is order ORD-1959 right now?"}
+{"prompt": "Track shipment SHP-2844, where is it?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "What is the status of order ORD-1274?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "Where is order ORD-1548 right now?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "What is the status of shipment SHP-2633?"}
+{"prompt": "When will ORD-1685 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Where is order ORD-1548 right now?"}
+{"prompt": "What is the status of order ORD-1411?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "What is the status of shipment SHP-2000?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Where is order ORD-1822 right now?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "When will ORD-1274 arrive? What is the delivery ETA?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "Where is order ORD-1000 right now?"}
+{"prompt": "Where is order ORD-1548 right now?"}
+{"prompt": "When will ORD-1685 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "What is the status of order ORD-1411?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "When will SHP-2633 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "Track shipment SHP-3055, where is it?"}
+{"prompt": "Where is order ORD-1137 right now?"}
+{"prompt": "Track shipment SHP-2633, where is it?"}
+{"prompt": "Track shipment SHP-2633, where is it?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "When will SHP-2633 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1959 please?"}
+{"prompt": "When will ORD-1685 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1000 please?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2844, where is it?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "When will ORD-1822 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of shipment SHP-2633?"}
+{"prompt": "What is the status of order ORD-1959 please?"}
+{"prompt": "What is the status of order ORD-1000 please?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "What is the status of shipment SHP-2000?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1000?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "What is the status of order ORD-1137?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "When will SHP-2633 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of shipment SHP-2422?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "Where is order ORD-1822 right now?"}
+{"prompt": "When will ORD-1137 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1000 please?"}
+{"prompt": "What is the status of shipment SHP-2633?"}
+{"prompt": "Where is order ORD-1274 right now?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "What is the status of shipment SHP-2422?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "When will ORD-1822 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "Where is order ORD-1000 right now?"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "When will SHP-2211 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1959 please?"}
+{"prompt": "What is the status of order ORD-1548?"}
+{"prompt": "What is the status of order ORD-1137 please?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5173"}
+{"prompt": "What is the status of order ORD-1959 please?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "When will ORD-1411 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1959 please?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1137 please?"}
+{"prompt": "When will ORD-1411 arrive? What is the delivery ETA?"}
+{"prompt": "When will ORD-1548 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "When will ORD-1685 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Where is order ORD-1959 right now?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "What is the status of shipment SHP-2000?"}
+{"prompt": "Where is order ORD-1274 right now?"}
+{"prompt": "Where is order ORD-1959 right now?"}
+{"prompt": "What is the status of shipment SHP-2422?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "What is the status of order ORD-1548 please?"}
+{"prompt": "When will ORD-1959 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "When will ORD-1274 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of shipment SHP-3055?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "Track shipment SHP-3055, where is it?"}
+{"prompt": "When will ORD-1822 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "What is the status of shipment SHP-2633?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "What is the status of shipment SHP-2000?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "When will ORD-1274 arrive? What is the delivery ETA?"}
+{"prompt": "When will ORD-1548 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1685?"}
+{"prompt": "What is the status of shipment SHP-2000?"}
+{"prompt": "Track shipment SHP-2422, where is it?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "What is the status of shipment SHP-2422?"}
+{"prompt": "What is the status of shipment SHP-2000?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2633, where is it?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1000 please?"}
+{"prompt": "What is the status of order ORD-1822?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "What is the status of order ORD-1959 please?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Track shipment SHP-2633, where is it?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "Where is order ORD-1685 right now?"}
+{"prompt": "What is the status of order ORD-1411?"}
+{"prompt": "When will SHP-2211 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1822?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "Where is order ORD-1411 right now?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "When will SHP-2633 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "Track shipment SHP-2633, where is it?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "When will ORD-1000 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "What is the status of shipment SHP-3055?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Track shipment SHP-3055, where is it?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2422, where is it?"}
+{"prompt": "Where is order ORD-1274 right now?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Track shipment SHP-2422, where is it?"}
+{"prompt": "Check inventory availability for SKU-5173"}
+{"prompt": "When will ORD-1685 arrive? What is the delivery ETA?"}
+{"prompt": "Where is order ORD-1822 right now?"}
+{"prompt": "What is the status of shipment SHP-2000?"}
+{"prompt": "When will SHP-2000 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "How many units of SKU-5346 are in stock?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "Where is order ORD-1274 right now?"}
+{"prompt": "When will ORD-1959 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "When will SHP-2211 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "Check inventory availability for SKU-5173"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "When will SHP-2633 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "What is the status of shipment SHP-2211?"}
+{"prompt": "What is the status of order ORD-1959?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2422, where is it?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1822 please?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "When will SHP-2000 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "What is the status of order ORD-1411 please?"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "Track shipment SHP-2633, where is it?"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "Where is order ORD-1137 right now?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1411?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "Check inventory availability for SKU-5173"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "What is the status of order ORD-1685?"}
+{"prompt": "What is the status of shipment SHP-2000?"}
+{"prompt": "What is the status of order ORD-1411?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "What is the status of order ORD-1274?"}
+{"prompt": "What is the status of order ORD-1548 please?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "When will ORD-1411 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "When will SHP-2211 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of shipment SHP-3055?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "What is the status of order ORD-1822 please?"}
+{"prompt": "When will SHP-2000 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "What is the status of order ORD-1959 please?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "What is the status of order ORD-1685?"}
+{"prompt": "What is the status of shipment SHP-3055?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "Where is order ORD-1959 right now?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "When will SHP-2000 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "Track shipment SHP-3055, where is it?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "What is the status of order ORD-1274?"}
+{"prompt": "Where is order ORD-1685 right now?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "When will SHP-2000 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-2422 arrive? What is the delivery ETA?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "When will ORD-1685 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "When will ORD-1274 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of shipment SHP-2633?"}
+{"prompt": "What is the status of shipment SHP-2422?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Where is order ORD-1685 right now?"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5173"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "What is the status of shipment SHP-2422?"}
+{"prompt": "Track shipment SHP-2422, where is it?"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "When will ORD-1000 arrive? What is the delivery ETA?"}
+{"prompt": "Track shipment SHP-3055, where is it?"}
+{"prompt": "Where is order ORD-1822 right now?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1137 please?"}
+{"prompt": "When will SHP-2000 arrive? What is the delivery ETA?"}
+{"prompt": "Where is order ORD-1548 right now?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "What is the status of order ORD-1411?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "When will SHP-2211 arrive? What is the delivery ETA?"}
+{"prompt": "When will ORD-1000 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1274 please?"}
+{"prompt": "When will ORD-1411 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1411 please?"}
+{"prompt": "Check inventory availability for SKU-5173"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "What is the status of shipment SHP-3055?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "Track shipment SHP-2844, where is it?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "Where is order ORD-1274 right now?"}
+{"prompt": "What is the status of shipment SHP-3055?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "Where is order ORD-1000 right now?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "When will ORD-1548 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "What is the status of shipment SHP-2633?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "What is the status of order ORD-1822 please?"}
+{"prompt": "Check inventory availability for SKU-5692"}
+{"prompt": "When will ORD-1959 arrive? What is the delivery ETA?"}
+{"prompt": "Where is order ORD-1137 right now?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "Where is order ORD-1548 right now?"}
+{"prompt": "When will ORD-1411 arrive? What is the delivery ETA?"}
+{"prompt": "When will ORD-1411 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1000 please?"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of order ORD-1548?"}
+{"prompt": "Check inventory availability for SKU-5173"}
+{"prompt": "When will SHP-2422 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "When will SHP-2422 arrive? What is the delivery ETA?"}
+{"prompt": "Check inventory availability for SKU-5519"}
+{"prompt": "When will SHP-2422 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "How many units of SKU-5519 are in stock?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "Where is order ORD-1959 right now?"}
+{"prompt": "What is the status of order ORD-1959?"}
+{"prompt": "Track shipment SHP-3055, where is it?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "How many units of SKU-5000 are in stock?"}
+{"prompt": "Is purchase order PO-4298 approved? What is its status?"}
+{"prompt": "What is the status of order ORD-1000?"}
+{"prompt": "Track shipment SHP-2422, where is it?"}
+{"prompt": "What is the status of shipment SHP-2211?"}
+{"prompt": "What is the status of shipment SHP-2633?"}
+{"prompt": "What is the status of order ORD-1548 please?"}
+{"prompt": "Check inventory availability for SKU-5346"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "What is the status of order ORD-1685 please?"}
+{"prompt": "When will ORD-1274 arrive? What is the delivery ETA?"}
+{"prompt": "How many units of SKU-5865 are in stock?"}
+{"prompt": "How many units of SKU-5173 are in stock?"}
+{"prompt": "When will ORD-1959 arrive? What is the delivery ETA?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Check inventory availability for SKU-5000"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "When will ORD-1274 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-2633 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-2211 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-3055 arrive? What is the delivery ETA?"}
+{"prompt": "What is the status of shipment SHP-2000?"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "What is the status of shipment SHP-2844?"}
+{"prompt": "What is the status of order ORD-1411 please?"}
+{"prompt": "When will SHP-2844 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-2633 arrive? What is the delivery ETA?"}
+{"prompt": "When will SHP-2211 arrive? What is the delivery ETA?"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Track shipment SHP-2000, where is it?"}
+{"prompt": "How many units of SKU-5692 are in stock?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "Track shipment SHP-2211, where is it?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "What is the status of order ORD-1959 please?"}
+{"prompt": "Check inventory availability for SKU-5865"}
+{"prompt": "Is purchase order PO-4149 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "Is purchase order PO-4000 approved? What is its status?"}
+{"prompt": "What is the status of shipment SHP-2211?"}
+{"prompt": "Where is order ORD-1137 right now?"}
+{"prompt": "Is purchase order PO-4447 approved? What is its status?"}
+{"prompt": "Where is order ORD-1274 right now?"}
+{"prompt": "When will SHP-2422 arrive? What is the delivery ETA?"}
+{"prompt": "Track shipment SHP-3055, where is it?"}
+{"prompt": "What is the status of order ORD-1822 please?"}

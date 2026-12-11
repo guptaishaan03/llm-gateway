@@ -12,6 +12,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from .embeddings import Embedder, cosine
 from .entities import entity_signature
+from .intents import intent_of
 
 @dataclass
 class CacheEntry:
@@ -21,31 +22,48 @@ class CacheEntry:
     provider: str
     created_at: float
     signature: tuple[str, ...] = ()
+    intent: str = "generic"
     hits: int = 0
 
 class SemanticCache:
     def __init__(self, embedder: Embedder, threshold: float = 0.82,
-                 max_entries: int = 512, ttl_s: float = 3600.0):
+                 max_entries: int = 512, ttl_s: float = 3600.0,
+                 entity_guard: bool = True, intent_partition: bool = False):
         self.embedder = embedder
         self.threshold = threshold
         self.max_entries = max_entries
         self.ttl_s = ttl_s
+        # entity_guard=False exists ONLY as the bench's unguarded control
+        # arm (SPEC_V3 §5.1); production default is True.
+        self.entity_guard = entity_guard
+        # intent_partition: partition key becomes (signature, intent) —
+        # shipped only if the v3 bench measures guarded NH-intent > 0.
+        self.intent_partition = intent_partition
         self._store: "OrderedDict[str, CacheEntry]" = OrderedDict()
         self.hits = 0
         self.misses = 0
         self.invalidations = 0
 
     def get(self, prompt: str) -> CacheEntry | None:
+        if intent_of(prompt) == "order_entry":
+            # Side-effecting creations are never served from cache: a repeat
+            # order prompt is a NEW order, and a cached confirmation would
+            # hand back another order's ID (found by the v3 pass^k gate).
+            self.misses += 1
+            return None
         emb = self.embedder.embed(prompt)
         sig = entity_signature(prompt)
+        intent = intent_of(prompt)
         now = time.time()
         best, best_sim = None, -1.0
         for key, entry in list(self._store.items()):
             if now - entry.created_at > self.ttl_s:
                 del self._store[key]
                 continue
-            if entry.signature != sig:
+            if self.entity_guard and entry.signature != sig:
                 continue  # entity guard: never serve another entity's answer
+            if self.intent_partition and entry.intent != intent:
+                continue  # intent partition: never serve another intent's answer
             sim = cosine(emb, entry.embedding)
             if sim > best_sim:
                 best, best_sim = entry, sim
@@ -58,10 +76,12 @@ class SemanticCache:
         return None
 
     def put(self, prompt: str, response: str, provider: str) -> None:
+        if intent_of(prompt) == "order_entry":
+            return  # see get(): creations are not cacheable
         self._store[prompt] = CacheEntry(
             prompt=prompt, embedding=self.embedder.embed(prompt),
             response=response, provider=provider, created_at=time.time(),
-            signature=entity_signature(prompt))
+            signature=entity_signature(prompt), intent=intent_of(prompt))
         self._store.move_to_end(prompt)
         while len(self._store) > self.max_entries:
             self._store.popitem(last=False)

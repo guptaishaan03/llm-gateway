@@ -74,3 +74,44 @@ Raw output: `results/ops_bench.json`.
 **Cost saving: 90.1%. Provider-call reduction: 90.3%.** The entity guard
 is what makes this safe: without it, the same hit rate would come with
 wrong-order answers; the bench counts those as errors, and there are none.
+
+## V3 run — negative hits, three arms, pass^k gate (2026-12-10)
+Source: `results/ops_bench.json` (`python loadtest/ops_bench.py --requests 600`,
+frozen traffic `loadtest/ops_traffic.jsonl`, seed 42). Every response
+oracle-graded by the independent oracle (`evals/oracle.py`);
+ORACLE_MISMATCH = 0 in all three arms.
+
+| Arm | Provider calls | Hits | Hit rate | Negative hits | NH rate | Cost / 1k | Avg latency |
+|---|---|---|---|---|---|---|---|
+| Cache OFF | 600 | 0 | 0% | 0 | — | $0.0919 | 20.97 ms |
+| Cache ON, **unguarded** | 9 | 591 | 98.5% | **492** | **83.25% of hits** | $0.0014 | 0.67 ms |
+| Cache ON, **guarded** (production) | 58 | 542 | 90.3% | **0** | 0% | $0.0091 | 2.24 ms |
+
+- **Guard effect: 492 negative hits prevented** — every one of them
+  NH-entity (cross-entity): ORD 151, SHP 125, SKU 126, PO 90. The
+  unguarded arm is the GPTCache-equivalent control: left alone, a
+  similarity cache on this traffic answers five of every six hits with
+  *another entity's* answer while looking maximally "efficient"
+  (98.5% hit rate, 9 provider calls). Hit rate without a wrong-answer
+  rate is a vanity metric; this is the measured version of that claim.
+- **NH-intent in the guarded arm: 0** on this traffic — so per SPEC_V3
+  D-V3-2 the (entity, intent) partition was **not** shipped, and the
+  zero is published with its caveat: the bench templates ask one intent
+  per entity at a time in fixed shapes; the eval gate below is the
+  sharper instrument for this class.
+- **What the pass^k gate caught that the bench did not** (eval gate v2,
+  20 items × 4 phrasings, oracle end-state grading): pass^1 = 1.0 but
+  pass^4 initially 0.85, from two real cache-correctness classes —
+  (1) *knowledge twins*: "WMS — what does it stand for?" was served the
+  TMS answer (one-letter difference, empty entity signature); fixed by
+  treating knowledge topics (TMS/WMS/3PL) as signature entities;
+  (2) *order-entry confirmations*: a paraphrased order was served the
+  first order's confirmation, including its order ID; fixed by never
+  caching side-effecting creations. After both fixes:
+  **pass^1 = 1.0, pass^4 = 1.0, consistency failures 0,
+  ORACLE_MISMATCH 0** (CI-gated).
+- Caveat (SPEC_V3 §10): the hashing embedder's similarity is cruder
+  than a transformer's — it inflates both hit rate and negative hits in
+  the unguarded arm. The adversarial-traffic unit test (two entities,
+  one template) guarantees the effect is real, not an artefact of the
+  traffic mix; magnitudes would differ under transformer embeddings.
