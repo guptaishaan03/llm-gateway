@@ -1,0 +1,66 @@
+{
+  "goodput": {
+    "10": {
+      "requests": 240,
+      "served_200": 240,
+      "rejected_503": 0,
+      "within_slo": 240,
+      "goodput_per_s": 37.5,
+      "throughput_per_s": 37.5,
+      "served_p95_ms": 307.2
+    },
+    "30": {
+      "requests": 240,
+      "served_200": 240,
+      "rejected_503": 0,
+      "within_slo": 105,
+      "goodput_per_s": 18.4,
+      "throughput_per_s": 42.0,
+      "served_p95_ms": 905.2
+    },
+    "60": {
+      "requests": 240,
+      "served_200": 32,
+      "rejected_503": 208,
+      "within_slo": 0,
+      "goodput_per_s": 0.0,
+      "throughput_per_s": 9.1,
+      "served_p95_ms": 3202.7
+    },
+    "120": {
+      "requests": 240,
+      "served_200": 32,
+      "rejected_503": 208,
+      "within_slo": 0,
+      "goodput_per_s": 0.0,
+      "throughput_per_s": 7.8,
+      "served_p95_ms": 3690.3
+    }
+  },
+  "shedding_ab": {
+    "arms": {
+      "depth": {
+        "requests": 240,
+        "served_200": 32,
+        "rejected_503": 208,
+        "within_slo": 32,
+        "goodput_per_s": 74.5,
+        "throughput_per_s": 74.5,
+        "served_p95_ms": 412.5,
+        "shed_delay_count": 0
+      },
+      "delay": {
+        "requests": 240,
+        "served_200": 72,
+        "rejected_503": 168,
+        "within_slo": 72,
+        "goodput_per_s": 109.0,
+        "throughput_per_s": 109.0,
+        "served_p95_ms": 392.5,
+        "shed_delay_count": 168
+      }
+    },
+    "winner_on_served_within_slo": "delay",
+    "slo_ms_short": 500
+  }
+}

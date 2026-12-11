@@ -3,7 +3,7 @@
   "cache_on": {
     "cache": "guarded",
     "requests": 600,
-    "provider_calls": 58,
+    "provider_calls": 171,
     "cache_hits": 542,
     "cache_hit_rate": 0.9033,
     "negative_hits": 0,
@@ -14,9 +14,9 @@
     "nh_intent_total": 0,
     "oracle_mismatches": 0,
     "entity_errors": 0,
-    "cost_usd_total": 0.005436,
-    "cost_per_1k_requests_usd": 0.0091,
-    "avg_latency_ms": 2.24
+    "cost_usd_total": 0.014624,
+    "cost_per_1k_requests_usd": 0.0244,
+    "avg_latency_ms": 13.97
   },
   "cache_off": {
     "cache": "off",
@@ -34,36 +34,35 @@
     "entity_errors": 0,
     "cost_usd_total": 0.055124,
     "cost_per_1k_requests_usd": 0.0919,
-    "avg_latency_ms": 20.97
+    "avg_latency_ms": 46.8
   },
   "cache_unguarded": {
     "cache": "unguarded",
     "requests": 600,
-    "provider_calls": 9,
-    "cache_hits": 591,
+    "provider_calls": 125,
+    "cache_hits": 588,
     "cache_hit_rate": 0.985,
-    "negative_hits": 492,
-    "negative_hit_rate": 0.8325,
+    "negative_hits": 402,
+    "negative_hit_rate": 0.6837,
     "nh_entity_by_type": {
       "ORD": 151,
-      "PO": 90,
       "SHP": 125,
       "SKU": 126
     },
     "nh_intent_by_type": {},
-    "nh_entity_total": 492,
+    "nh_entity_total": 402,
     "nh_intent_total": 0,
     "oracle_mismatches": 0,
-    "entity_errors": 492,
-    "cost_usd_total": 0.000814,
-    "cost_per_1k_requests_usd": 0.0014,
-    "avg_latency_ms": 0.67
+    "entity_errors": 402,
+    "cost_usd_total": 0.010242,
+    "cost_per_1k_requests_usd": 0.0171,
+    "avg_latency_ms": 11.47
   },
   "guard_effect": {
-    "negative_hits_prevented": 492,
-    "nh_entity_prevented": 492,
+    "negative_hits_prevented": 402,
+    "nh_entity_prevented": 402,
     "nh_intent_prevented": 0
   },
-  "cost_saving_pct": 90.1,
-  "provider_call_reduction_pct": 90.3
+  "cost_saving_pct": 73.5,
+  "provider_call_reduction_pct": 71.5
 }

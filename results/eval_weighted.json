@@ -1,0 +1,20 @@
+{
+  "traffic_mix": {
+    "eta": 0.1567,
+    "inventory": 0.265,
+    "po_status": 0.195,
+    "status": 0.3833
+  },
+  "weighted_pass1": 1.0,
+  "weighted_passk": 1.0,
+  "passk_ci95": [
+    1.0,
+    1.0
+  ],
+  "resamples": 1000,
+  "seed": 1234,
+  "unweighted": {
+    "pass1": 1.0,
+    "passk": 1.0
+  }
+}

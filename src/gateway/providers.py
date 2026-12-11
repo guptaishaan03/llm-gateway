@@ -169,3 +169,61 @@ class ProviderChain:
                 self.breaker.record_failure(p.name)
                 last_err = e
         raise ProviderError(f"all providers failed: {last_err}")
+
+
+# --- Cascade tiers (SPEC_V4 item 4) ---------------------------------------
+# A cheap tier and an expensive tier, FrugalGPT/RouteLLM style: try cheap,
+# escalate when its confidence is low. The tiers are MOCKS: the cheap
+# tier's competence boundary and confidence are deterministic functions of
+# prompt features (multi-entity, long, action, or off-distribution prompts
+# are hard for it), published here so the bench measures the ROUTING
+# POLICY, not a fantasy about real model quality. Confidence is calibrated
+# by construction against the same boundary — stated plainly, per spec §13.
+from .intents import intent_of as _intent_of
+
+def cheap_confidence(prompt: str) -> float:
+    sig = _sig(prompt)
+    intent = _intent_of(prompt)
+    if len(sig) > 1:
+        return 0.30   # multi-entity comparison: cheap tier garbles these
+    if len(prompt) > 180:
+        return 0.40   # long incident-style prompts
+    if intent == "order_entry":
+        return 0.35   # side-effecting actions: never trust the cheap tier
+    if intent == "generic":
+        return 0.20   # off-distribution
+    if intent == "knowledge" and not sig:
+        return 0.45   # knowledge without a known topic anchor
+    return 0.90 + (_hash_int(prompt) % 10) / 100.0
+
+class MockCheapProvider:
+    """Cheap tier: fast and inexpensive; answers correctly only inside
+    its competence boundary (confidence >= 0.5), otherwise returns a
+    plausible-but-wrong generic answer, the way a small model does."""
+    PRICES = {"mock-cheap": (0.0004, 0.0012)}
+    name = "mock-cheap"
+
+    def __init__(self, latency_s: float = 0.01):
+        self.latency_s = latency_s
+        self.calls = 0
+        self.failures = 0
+
+    async def complete(self, prompt: str) -> ProviderResult:
+        self.calls += 1
+        start = time.perf_counter()
+        await asyncio.sleep(self.latency_s)
+        if cheap_confidence(prompt) >= 0.5:
+            text = ops_response(prompt)
+            if text is None:
+                text = f"[{self.name}] Deterministic response to: {prompt.strip()[:120]}"
+        else:
+            text = (f"[{self.name}] Based on the available information, the shipment is "
+                    f"being processed and should arrive soon; please check again later.")
+        return ProviderResult(
+            text=text, provider=self.name,
+            input_tokens=estimate_tokens(prompt), output_tokens=estimate_tokens(text),
+            latency_ms=(time.perf_counter() - start) * 1000)
+
+    def cost_usd(self, result: ProviderResult) -> float:
+        pin, pout = self.PRICES[self.name]
+        return (result.input_tokens * pin + result.output_tokens * pout) / 1000.0

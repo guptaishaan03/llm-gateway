@@ -115,3 +115,59 @@ ORACLE_MISMATCH = 0 in all three arms.
   the unguarded arm. The adversarial-traffic unit test (two entities,
   one template) guarantees the effect is real, not an artefact of the
   traffic mix; magnitudes would differ under transformer embeddings.
+
+## V4 run — weighted eval, cascade, verification, goodput, shedding (2026-12-10)
+All numbers from `results/` files produced by the commands named in
+SPEC_V4; mock providers throughout (see the v3 caveat — magnitudes are
+this machine's, shapes are the findings; the box is a shared 1.5-vCPU
+VM, so serving latencies carry that noise).
+
+**Weighted eval (item 3)** — `results/eval_weighted.json`: the traffic
+mix is *counted* from the frozen traffic (status 38.3%, inventory
+26.5%, po_status 19.5%, eta 15.7%). Production-weighted pass^1 = 1.0,
+weighted pass^4 = 1.0, 95% bootstrap CI [1.0, 1.0] (1,000 resamples).
+CI gate: the interval's *lower bound* must clear 0.99 — a point score
+alone no longer passes. Knowledge and order-entry items carry zero
+traffic weight (the bench traffic never produces them) and remain
+covered by the unweighted 1.0 gate.
+
+**Cascade routing (item 4)** — `results/cascade_bench.json`: frozen
+600 + a 90-request hard slice (multi-entity comparisons, long
+incident prompts, order entries). Tau sweep published in the file;
+**tau = 0.45 chosen** — the cheapest threshold holding oracle accuracy
+at the expensive tier's 1.0. Cascade: accuracy 1.0, **cost 57.3% below
+expensive-only** (criterion was >= 30% at fixed accuracy: met).
+Cheap-only at tau 0.35 keeps 0.913 accuracy — the escalations are what
+the missing 8.7 points cost. Tau 1.01 (escalate everything) costs
+*more* than expensive-only: a cascade that always escalates is a tax,
+not a saving.
+
+**Cache verification (item 7)** — `results/verify_bench.json`: 40
+high-stakes entries seeded stale (PO status, inventory): **40/40
+caught, 0 stale answers served**, 20 low-stakes control hits served
+free. The price, measured on the standard bench with verification on:
+guarded-arm provider calls 58 -> 171 (the PO slice of hits is now
+verified), cost per 1k $0.0091 -> $0.0244, headline saving 90.1% ->
+**73.5%**, negative hits still 0. Verification is a priced feature;
+that is the honest trade and it is now a number, not an adjective.
+Policy hardening found by the bench itself: a cached inventory answer
+that does not parse as an inventory answer is verified, not trusted.
+
+**Goodput (item 5)** — `results/serving_bench.json`, mixed workload
+(80% short / 20% long), SLOs fixed by the spec (short <= 500 ms):
+at concurrency 10, goodput = throughput = 37.5/s (240/240 in SLO).
+At concurrency 30, throughput *rises* to 42.0/s while goodput *falls*
+to 18.4/s (105/240 in SLO) — the divergence is the finding: past the
+knee, extra throughput is requests completing too late to count.
+At 60+ the depth cap binds (32 served, rest fast-503).
+
+**Shedding A/B (item 6)** — identical 240-request overload: depth
+policy serves 32 within SLO (p95 412 ms); CoDel-style delay policy
+serves **72 within SLO** (p95 392 ms) by dropping 176 stale waiters at
+the head of the queue instead of refusing fresh arrivals at the door.
+Delay won on the spec's headline metric in every run (64–72 vs a
+stable 32), so **delay is now the default policy** (`GW_SHED_POLICY`),
+with the depth cap kept as a memory backstop. First implementation
+checked sojourn at enqueue and shed nothing — CoDel drops at the head,
+and the bench caught the difference; the failure is recorded here
+because it is the kind of thing the A/B exists for.

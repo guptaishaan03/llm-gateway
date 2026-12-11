@@ -11,4 +11,5 @@ jobs:
       - run: pytest -q
       - run: python evals/run_eval.py --gate 1.0
       - run: python evals/run_eval.py --golden evals/ops_golden.jsonl --trials 4 --gate-pass1 1.0 --gate-passk 1.0
+      - run: python evals/run_eval.py --golden evals/ops_golden.jsonl --trials 4 --weighted --gate-weighted-lb 0.99
       - run: python loadtest/ops_bench.py --requests 120

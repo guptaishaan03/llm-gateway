@@ -1,0 +1,99 @@
+{
+  "traffic_requests": 690,
+  "tau_sweep": [
+    {
+      "tau": 0.0,
+      "requests": 690,
+      "accuracy": 0.8696,
+      "cost_usd_total": 0.015782,
+      "cost_per_1k_requests_usd": 0.0229,
+      "escalations": 0,
+      "cheap_calls": 690,
+      "expensive_calls": 0
+    },
+    {
+      "tau": 0.35,
+      "requests": 690,
+      "accuracy": 0.913,
+      "cost_usd_total": 0.018908,
+      "cost_per_1k_requests_usd": 0.0274,
+      "escalations": 30,
+      "cheap_calls": 690,
+      "expensive_calls": 30
+    },
+    {
+      "tau": 0.45,
+      "requests": 690,
+      "accuracy": 1.0,
+      "cost_usd_total": 0.029354,
+      "cost_per_1k_requests_usd": 0.0425,
+      "escalations": 90,
+      "cheap_calls": 690,
+      "expensive_calls": 90
+    },
+    {
+      "tau": 0.5,
+      "requests": 690,
+      "accuracy": 1.0,
+      "cost_usd_total": 0.029354,
+      "cost_per_1k_requests_usd": 0.0425,
+      "escalations": 90,
+      "cheap_calls": 690,
+      "expensive_calls": 90
+    },
+    {
+      "tau": 0.6,
+      "requests": 690,
+      "accuracy": 1.0,
+      "cost_usd_total": 0.029354,
+      "cost_per_1k_requests_usd": 0.0425,
+      "escalations": 90,
+      "cheap_calls": 690,
+      "expensive_calls": 90
+    },
+    {
+      "tau": 0.9,
+      "requests": 690,
+      "accuracy": 1.0,
+      "cost_usd_total": 0.029354,
+      "cost_per_1k_requests_usd": 0.0425,
+      "escalations": 90,
+      "cheap_calls": 690,
+      "expensive_calls": 90
+    },
+    {
+      "tau": 1.01,
+      "requests": 690,
+      "accuracy": 1.0,
+      "cost_usd_total": 0.084478,
+      "cost_per_1k_requests_usd": 0.1224,
+      "escalations": 690,
+      "cheap_calls": 690,
+      "expensive_calls": 690
+    }
+  ],
+  "expensive_only": {
+    "tau": null,
+    "requests": 690,
+    "accuracy": 1.0,
+    "cost_usd_total": 0.068696,
+    "cost_per_1k_requests_usd": 0.0996,
+    "escalations": 0,
+    "cheap_calls": 0,
+    "expensive_calls": 690
+  },
+  "cascade": {
+    "tau": 0.45,
+    "requests": 690,
+    "accuracy": 1.0,
+    "cost_usd_total": 0.029354,
+    "cost_per_1k_requests_usd": 0.0425,
+    "escalations": 90,
+    "cheap_calls": 690,
+    "expensive_calls": 90
+  },
+  "chosen_tau": 0.45,
+  "cost_saving_pct_vs_expensive": 57.3,
+  "success_criterion": "cascade accuracy == expensive accuracy AND cost >= 30% below expensive",
+  "criterion_met": true
+}

@@ -36,6 +36,18 @@ entity-guarded semantic caching cuts provider calls **90.3%** and cost
 **90.1%** on realistic ops traffic with **0 wrong-entity answers**
 ([BENCH.md](BENCH.md)).
 
+**Start with [docs/SHOWCASE.md](docs/SHOWCASE.md)** for the full story.
+v3 measured the failure the guard prevents (an unguarded cache serves
+**83% wrong answers** on the same traffic; guard effect = 492 wrong
+answers prevented) and added an oracle-graded pass^k eval gate. v4
+added production-weighted eval with bootstrap CIs, a confidence
+cascade (**57.3% cheaper at fixed accuracy**), verify-then-serve for
+high-stakes cache hits (40/40 stale answers caught, overhead priced),
+goodput-at-SLO reporting, and CoDel-style delay shedding (the A/B
+winner, now the default). The companion agent system is
+[supply-chain-ops-agents](https://github.com/guptaishaan03/supply-chain-ops-agents);
+its `demo_gateway.py` runs both together live.
+
 ## Design
 See [ARCHITECTURE.md](ARCHITECTURE.md) — request path, 12 alternatives
 considered, a decision log citing Kleppmann (*DDIA*) and Huyen (*Designing

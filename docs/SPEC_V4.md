@@ -1,5 +1,15 @@
 # SPEC V4 — Weighted eval with CIs, cascade routing, goodput, CoDel shedding, cache verification
-Status: DRAFT for review (2026-12-10). Scope: SYNTHESIS §2 items 3–7,
+Status: BUILT (2026-12-10, on the user's "keep making improvements"
+instruction). All gates hold: B1 weighted eval in CI with the
+lower-bound rule (weighted pass^k 1.0, CI [1.0, 1.0], counted mix);
+B2 cascade published — tau 0.45, accuracy 1.0 = expensive-only, cost
+57.3% below it (criterion met); B3 goodput table published (throughput
+and goodput diverge past concurrency ~30 — the finding); B4 delay
+policy won the shedding A/B (72 vs 32 served-in-SLO) and is now the
+default, depth cap kept as backstop; B5 verification 40/40 catches,
+0 stale serves, overhead priced into the standard bench (saving
+90.1% -> 73.5% with verification on); B6 29 tests green, every BENCH
+number traced to a results file. Scope: SYNTHESIS §2 items 3–7,
 in that ranked order. Items 1–2 shipped as v3; the cache-invalidation
 API (originally queued after them) shipped early via OpsGraph B4.
 Each item below is independently shippable and independently gated;

@@ -1,0 +1,11 @@
+{
+  "high_stakes_prompts": 40,
+  "control_prompts": 20,
+  "stale_seeded_high_stakes": 40,
+  "verification_catches": 40,
+  "verified_serves": 0,
+  "stale_answers_served": 0,
+  "control_cache_hits": 20,
+  "verification_provider_calls": 40,
+  "note": "PO status always verifies. Inventory verifies when the cached quantity is >= 400 units OR the cached answer does not parse as an inventory answer at all (unparseable = untrusted). Seeded stale entries do not parse, so all 40 high-stakes entries are in verification scope; small-quantity inventory hits remain the documented unverified scope."
+}

@@ -9,8 +9,13 @@ class Settings:
     cache_ttl_s: float = float(os.getenv("GW_CACHE_TTL", "3600"))
     rate_capacity: int = int(os.getenv("GW_RATE_CAPACITY", "20"))
     rate_refill_per_s: float = float(os.getenv("GW_RATE_REFILL", "5.0"))
-    queue_max_waiting: int = int(os.getenv("GW_QUEUE_MAX", "32"))
+    queue_max_waiting: int = int(os.getenv("GW_QUEUE_MAX", "1000"))  # memory backstop; delay shedding is the operative limit (SPEC_V4 §7)
     max_concurrency: int = int(os.getenv("GW_MAX_CONCURRENCY", "8"))
+    cascade_tau: float | None = (float(os.environ["GW_CASCADE_TAU"]) if "GW_CASCADE_TAU" in os.environ else None)
+    verify_high_stakes: bool = os.getenv("GW_VERIFY_HS", "1") != "0"
+    shed_policy: str = os.getenv("GW_SHED_POLICY", "delay")   # depth | delay — delay won the SPEC_V4 A/B (64 vs 32 served-in-SLO)
+    shed_target_ms: float = float(os.getenv("GW_SHED_TARGET_MS", "200"))
+    shed_interval_ms: float = float(os.getenv("GW_SHED_INTERVAL_MS", "100"))
     entity_guard: bool = os.getenv("GW_ENTITY_GUARD", "1") != "0"
     intent_partition: bool = os.getenv("GW_INTENT_PARTITION", "0") == "1"
     breaker_fail_threshold: int = int(os.getenv("GW_BREAKER_FAILS", "3"))

@@ -18,7 +18,8 @@ from pydantic import BaseModel, Field
 from .cache import SemanticCache
 from .config import Settings
 from .embeddings import HashingEmbedder
-from .providers import CircuitBreaker, MockProvider, ProviderChain, ProviderError
+from .providers import (CircuitBreaker, MockCheapProvider, MockProvider,
+                        ProviderChain, ProviderError, cheap_confidence)
 from .ratelimit import TokenBucketLimiter
 from .telemetry import RequestRecord, Telemetry
 
@@ -48,6 +49,35 @@ class Gateway:
         self.telemetry = Telemetry()
         self._sem = asyncio.Semaphore(s.max_concurrency)
         self._waiting = 0
+        self.cheap = MockCheapProvider()
+        self.escalations = 0            # cascade: cheap -> expensive (item 4)
+        self.verifications = 0         # high-stakes verify-then-serve (item 7)
+        self.verification_catches = 0
+        self.shed_delay_count = 0       # CoDel-style sheds (item 6)
+        import collections as _c
+        self._wait_times = _c.deque()   # enqueue times of waiting requests
+        self._over_since: float | None = None
+
+    def _cost_of(self, result) -> float:
+        if result.provider == self.cheap.name:
+            return self.cheap.cost_usd(result)
+        if result.provider == self.providers[0].name:
+            return self.providers[0].cost_usd(result)
+        return self.providers[1].cost_usd(result)
+
+    @staticmethod
+    def _needs_verification(entry) -> bool:
+        """High-stakes reads (SPEC_V4 §8): PO status always; inventory
+        when the cached quantity is large (>= 400 units)."""
+        if entry.intent == "po_status":
+            return True
+        if entry.intent == "inventory":
+            import re as _re
+            mm = _re.search(r"(\d+) units available", entry.response)
+            if mm is None:
+                return True   # unparseable cached answer: verify, do not trust
+            return int(mm.group(1)) >= 400
+        return False
 
     async def handle_chat(self, req: ChatRequest) -> tuple[int, dict, dict]:
         start = time.perf_counter()
@@ -67,25 +97,79 @@ class Gateway:
         # 2. semantic cache
         hit = self.cache.get(req.prompt)
         if hit is not None:
+            if self.settings.verify_high_stakes and self._needs_verification(hit):
+                # verify-then-serve: ask the provider anyway; serve the
+                # cached answer only if the fresh answer agrees
+                self.verifications += 1
+                try:
+                    fresh = await self.chain.complete(req.prompt)
+                except ProviderError:
+                    fresh = None
+                if fresh is not None and fresh.text != hit.response:
+                    self.verification_catches += 1
+                    self.cache.put(req.prompt, fresh.text, fresh.provider)
+                    c = self._cost_of(fresh)
+                    done("ok", provider=fresh.provider, result=fresh, cost=c)
+                    return 200, {"response": fresh.text, "provider": fresh.provider,
+                                 "cache_hit": False, "cache_verified": False,
+                                 "verification_catch": True, "cost_usd": round(c, 6)}, {}
+                c = self._cost_of(fresh) if fresh is not None else 0.0
+                done("ok", provider=hit.provider, cache_hit=True,
+                     result=fresh, cost=c)
+                return 200, {"response": hit.response, "provider": hit.provider,
+                             "cache_hit": True, "cache_verified": True,
+                             "cost_usd": round(c, 6)}, {}
             done("ok", provider=hit.provider, cache_hit=True)
             return 200, {"response": hit.response, "provider": hit.provider,
                          "cache_hit": True, "cost_usd": 0.0}, {}
-        # 3. bounded queue / backpressure
+        # 3. bounded queue / backpressure (delay policy sheds at dequeue,
+        # below, where sojourn time is known — CoDel drops at the head)
         if self._waiting >= self.settings.queue_max_waiting:
             done("backpressure")
             return 503, {"error": "backpressure", "detail": "queue full, retry later"}, {"Retry-After": "1"}
         self._waiting += 1
+        my_enqueue = time.perf_counter()
+        self._wait_times.append(my_enqueue)
         try:
             async with self._sem:
-                result = await self.chain.complete(req.prompt)
+                if self.settings.shed_policy == "delay":
+                    # CoDel-style drop at the head: if MY sojourn time in
+                    # the queue already exceeds the target, and breaches
+                    # have persisted over the interval, serving me helps
+                    # no one — I would complete stale; drop fast instead
+                    now = time.perf_counter()
+                    sojourn_ms = (now - my_enqueue) * 1000
+                    if sojourn_ms > self.settings.shed_target_ms:
+                        if self._over_since is None:
+                            self._over_since = now
+                        elif (now - self._over_since) * 1000 > self.settings.shed_interval_ms:
+                            self.shed_delay_count += 1
+                            done("shed_delay")
+                            return 503, {"error": "shed_delay", "detail": "queueing delay over target, retry later"}, {"Retry-After": "1"}
+                    else:
+                        self._over_since = None
+                if self.settings.cascade_tau is not None:
+                    # cascade routing (item 4): cheap tier first, escalate
+                    # to the provider chain when its confidence is low
+                    cheap_result = await self.cheap.complete(req.prompt)
+                    if cheap_confidence(req.prompt) >= self.settings.cascade_tau:
+                        result = cheap_result
+                        cost = self._cost_of(cheap_result)
+                    else:
+                        self.escalations += 1
+                        result = await self.chain.complete(req.prompt)
+                        cost = self._cost_of(cheap_result) + self._cost_of(result)
+                else:
+                    result = await self.chain.complete(req.prompt)
+                    cost = self._cost_of(result)
         except ProviderError as e:
             done("error")
             return 502, {"error": "provider_error", "detail": str(e)}, {}
         finally:
             self._waiting -= 1
+            if self._wait_times:
+                self._wait_times.popleft()
         # 4. store + respond
-        cost = self.providers[0].cost_usd(result) if result.provider == self.providers[0].name \
-            else self.providers[1].cost_usd(result)
         self.cache.put(req.prompt, result.text, result.provider)
         done("ok", provider=result.provider, result=result, cost=cost)
         return 200, {"response": result.text, "provider": result.provider,
@@ -122,6 +206,10 @@ def create_app(gateway: Gateway | None = None) -> FastAPI:
         m["fallbacks"] = gw.chain.fallbacks
         m["rate_limiter_rejected"] = gw.limiter.rejected
         m["queue_waiting"] = gw._waiting
+        m["cascade_escalations"] = gw.escalations
+        m["verifications"] = gw.verifications
+        m["verification_catches"] = gw.verification_catches
+        m["shed_delay"] = gw.shed_delay_count
         m["providers"] = {p.name: {"calls": p.calls, "failures": p.failures,
                                    "breaker_open": gw.chain.breaker.is_open(p.name)}
                           for p in gw.providers}
