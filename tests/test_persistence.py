@@ -54,3 +54,18 @@ def test_load_respects_max_entries(tmp_path):
     # the survivors are the NEWEST entries
     assert restarted.get("What is the status of order ORD-5019?") is not None
     assert restarted.get("What is the status of order ORD-5000?") is None
+
+def test_embedder_switch_drops_persisted_entries(tmp_path):
+    """Stored vectors belong to the embedder that made them; a restart
+    under a different embedder must drop them, never compare across
+    vector spaces."""
+    class OtherEmbedder:
+        name = "other-384"
+        def embed(self, text):
+            v = [0.0] * 384; v[7] = 1.0; return v
+    db = tmp_path / "cache.db"
+    _cache(db).put(P, R, "mock-primary")
+    restarted = SemanticCache(OtherEmbedder(), store_path=str(db))
+    assert restarted.stats()["entries"] == 0
+    assert restarted.stats()["invalidations"] == 1  # the drop is counted, not silent
+    assert restarted.get(P) is None

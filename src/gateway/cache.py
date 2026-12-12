@@ -45,7 +45,31 @@ class SemanticCache:
                 "CREATE TABLE IF NOT EXISTS cache_entries ("
                 "prompt TEXT PRIMARY KEY, response TEXT, provider TEXT,"
                 " signature TEXT, intent TEXT, embedding TEXT, created_at REAL)")
+            self._db.execute(
+                "CREATE TABLE IF NOT EXISTS cache_meta (key TEXT PRIMARY KEY, value TEXT)")
             self._db.commit()
+            # Embedder identity (push-loop probe P1): a stored vector is
+            # only meaningful in the vector space that produced it
+            # (Kleppmann ch.3 — derived data must carry its derivation).
+            # Probes did not trigger a cross-embedder wrong serve (the
+            # two spaces score low against each other), but nothing
+            # checked identity at all; on mismatch the persisted entries
+            # are dropped and counted, never compared across spaces.
+            my_embedder = getattr(embedder, "name", None)
+            row = self._db.execute(
+                "SELECT value FROM cache_meta WHERE key = 'embedder'").fetchone()
+            if row is not None and my_embedder is not None and row[0] != my_embedder:
+                n = self._db.execute("SELECT COUNT(*) FROM cache_entries").fetchone()[0]
+                self._db.execute("DELETE FROM cache_entries")
+                self._db.execute(
+                    "INSERT OR REPLACE INTO cache_meta VALUES ('embedder', ?)", (my_embedder,))
+                self._db.commit()
+                self.invalidations = getattr(self, "invalidations", 0) + n
+                self._embedder_dropped = n
+            elif row is None and my_embedder is not None:
+                self._db.execute(
+                    "INSERT OR REPLACE INTO cache_meta VALUES ('embedder', ?)", (my_embedder,))
+                self._db.commit()
         self.embedder = embedder
         self.threshold = threshold
         self.max_entries = max_entries
@@ -75,7 +99,7 @@ class SemanticCache:
                 self._trimmed_on_load += 1
         self.hits = 0
         self.misses = 0
-        self.invalidations = 0
+        self.invalidations = getattr(self, "_embedder_dropped", 0)
 
     def get(self, prompt: str) -> CacheEntry | None:
         if intent_of(prompt) == "order_entry":

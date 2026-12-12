@@ -18,6 +18,7 @@ class Embedder(Protocol):
     def embed(self, text: str) -> list[float]: ...
 
 class HashingEmbedder:
+    name = "hashing-384"
     def __init__(self, dim: int = 384):
         self.dim = dim
 
@@ -55,6 +56,7 @@ class TransformerEmbedder:
     lookup, and a bench would otherwise spend its time re-embedding.
     """
     def __init__(self, model: str = "sentence-transformers/all-MiniLM-L6-v2"):
+        self.name = f"transformer:{model}"
         import os
         for var in ("no_proxy", "NO_PROXY"):
             if "[" in os.environ.get(var, ""):
