@@ -57,6 +57,7 @@ class SemanticCache:
         # shipped only if the v3 bench measures guarded NH-intent > 0.
         self.intent_partition = intent_partition
         self._store: "OrderedDict[str, CacheEntry]" = OrderedDict()
+        self._trimmed_on_load = 0
         if self._db is not None:
             import json as _json
             now = time.time()
@@ -68,6 +69,10 @@ class SemanticCache:
                         prompt=prompt, embedding=_json.loads(emb), response=response,
                         provider=provider, created_at=created,
                         signature=tuple(_json.loads(sig)), intent=intent)
+            while len(self._store) > max_entries:
+                evicted, _ = self._store.popitem(last=False)
+                self._persist_delete(evicted)
+                self._trimmed_on_load += 1
         self.hits = 0
         self.misses = 0
         self.invalidations = 0
