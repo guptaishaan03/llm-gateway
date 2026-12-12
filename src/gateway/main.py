@@ -29,6 +29,7 @@ class ChatRequest(BaseModel):
 
 class InvalidateRequest(BaseModel):
     entity_type: str | None = None
+    intent: str | None = None
     all: bool = False
     reason: str = ""
 
@@ -197,7 +198,7 @@ def create_app(gateway: Gateway | None = None) -> FastAPI:
 
     @app.post("/v1/cache/invalidate")
     async def invalidate(req: InvalidateRequest):
-        n = gw.cache.invalidate(entity_type=req.entity_type, all_entries=req.all)
+        n = gw.cache.invalidate(entity_type=req.entity_type, intent=req.intent, all_entries=req.all)
         return {"invalidated": n, "reason": req.reason, "entries_remaining": len(gw.cache._store)}
 
     @app.get("/metrics")

@@ -162,7 +162,8 @@ class SemanticCache:
             evicted, _ = self._store.popitem(last=False)
             self._persist_delete(evicted)
 
-    def invalidate(self, entity_type: str | None = None, all_entries: bool = False) -> int:
+    def invalidate(self, entity_type: str | None = None, all_entries: bool = False,
+                   intent: str | None = None) -> int:
         """Semantic invalidation (v3 item 3 / OpsGraph B4): drop cached
         answers when the world changes — a business rule in the caller's
         Context Layer was republished, so answers computed under the old
@@ -177,6 +178,13 @@ class SemanticCache:
                 self._db.commit()
             self.invalidations += n
             return n
+        if intent:
+            doomed = [k for k, e in self._store.items() if e.intent == intent]
+            for k in doomed:
+                del self._store[k]
+                self._persist_delete(k)
+            self.invalidations += len(doomed)
+            return len(doomed)
         if not entity_type:
             return 0
         prefix = entity_type.upper() + "-"

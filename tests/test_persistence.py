@@ -69,3 +69,14 @@ def test_embedder_switch_drops_persisted_entries(tmp_path):
     assert restarted.stats()["entries"] == 0
     assert restarted.stats()["invalidations"] == 1  # the drop is counted, not silent
     assert restarted.get(P) is None
+
+def test_intent_scoped_invalidation(tmp_path):
+    db = tmp_path / "cache.db"
+    c = _cache(db)
+    c.put(P, R, "mock-primary")
+    c.put("When will order ORD-1001 arrive? What is the delivery ETA?",
+          "Order ORD-1001: estimated delivery in 3 business days.", "mock-primary")
+    assert c.invalidate(intent="eta") == 1
+    restarted = _cache(db)
+    assert restarted.get(P) is not None            # status entry survives
+    assert restarted.stats()["entries"] == 1       # eta entry gone, durably
