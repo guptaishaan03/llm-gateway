@@ -48,6 +48,13 @@ Every load-bearing decision cites its governing source, per the rule set on
   replaceable parts; the v1 hashing embedder is a measured stand-in, and a
   transformer embedder must beat it on the eval bench (hit rate vs false-hit
   rate) before it replaces it. No unverified claims.
+  *Outcome (2026-12-12): the transformer embedder (MiniLM-L6-v2) is built
+  behind the interface and benched (BENCH.md, component build 1): it cuts
+  the unguarded negative-hit rate 83.25% -> 59.25% but does not remove the
+  need for the guard, and guarded NH stays 0 on both embedders. Verdict:
+  hashing remains the default (deterministic, CI-fast); transformer is the
+  documented production option via GW_EMBEDDER. The gate did its job —
+  the swap was measured before it was believed.*
 - **D4 — Circuit breaker per provider.** Kleppmann, *DDIA* ch.8: in a
   distributed system, assume partial failure; stop paying timeout costs to
   a dead dependency.

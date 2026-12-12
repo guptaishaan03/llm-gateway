@@ -40,3 +40,36 @@ class HashingEmbedder:
 
 def cosine(a: list[float], b: list[float]) -> float:
     return sum(x * y for x, y in zip(a, b))
+
+
+class TransformerEmbedder:
+    """Real transformer embeddings (all-MiniLM-L6-v2 via fastembed/ONNX)
+    behind the same Embedder interface — the D3 upgrade path, opt-in via
+    GW_EMBEDDER=transformer. Requires `pip install fastembed` and a
+    one-time model download (cached under ~/.cache/fastembed_models).
+
+    Two environment notes, both learned on this machine: (1) the broken
+    bracketed-IPv6 `no_proxy` env crashes httpx during the download, so
+    it is scrubbed in-process before fastembed loads; (2) vectors are
+    memoised per text — the cache re-embeds stored prompts on every
+    lookup, and a bench would otherwise spend its time re-embedding.
+    """
+    def __init__(self, model: str = "sentence-transformers/all-MiniLM-L6-v2"):
+        import os
+        for var in ("no_proxy", "NO_PROXY"):
+            if "[" in os.environ.get(var, ""):
+                os.environ.pop(var, None)
+        from fastembed import TextEmbedding
+        cache = os.path.expanduser("~/.cache/fastembed_models")
+        self._model = TextEmbedding(model, cache_dir=cache)
+        self._memo: dict[str, list[float]] = {}
+
+    def embed(self, text: str) -> list[float]:
+        if text not in self._memo:
+            self._memo[text] = [float(x) for x in next(iter(self._model.embed([text])))]
+        return self._memo[text]
+
+def make_embedder(name: str):
+    if name == "transformer":
+        return TransformerEmbedder()
+    return HashingEmbedder()

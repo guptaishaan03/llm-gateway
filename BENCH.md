@@ -171,3 +171,33 @@ with the depth cap kept as a memory backstop. First implementation
 checked sojourn at enqueue and shed nothing — CoDel drops at the head,
 and the bench caught the difference; the failure is recorded here
 because it is the kind of thing the A/B exists for.
+
+## Component build 1 — transformer embedder (D3), hashing vs MiniLM (2026-12-12)
+Source: `results/ops_bench_transformer.json` (same frozen 600, same
+threshold 0.82, `GW_EMBEDDER=transformer`, all-MiniLM-L6-v2 via
+fastembed/ONNX; `pip install fastembed` + one-time model download).
+The v3 caveat predicted real embeddings would shrink the unguarded
+arm's numbers. It was half right:
+
+| Arm (transformer) | Hit rate | Negative hits | NH rate | Cost saving |
+|---|---|---|---|---|
+| Unguarded | 97.8% | **346** | **59.25% of hits** | — |
+| Guarded | 91.7% | **0** | 0% | 74.8% |
+
+- Real embeddings cut the negative-hit rate (83.25% -> 59.25%) but do
+  **not** come close to eliminating it: cross-entity same-template
+  prompts sit at 0.850 cosine (probe, below), above the 0.82 threshold.
+  The guard remains the mechanism; the embedder is not a substitute.
+  Guard effect under transformer embeddings: **346 wrong answers
+  prevented**.
+- Guarded NH-intent is again **0** — the probe explains why: same-entity
+  status-vs-ETA prompts measure 0.730, under threshold. Per D-V3-2 the
+  (entity, intent) partition remains unshipped, now on two embedders'
+  evidence instead of one.
+- Probe (MiniLM cosines): paraphrase pair 0.871 (hit, wanted);
+  cross-entity same template 0.850 (guard's job); same-entity
+  status-vs-ETA 0.730 (miss, wanted); TMS/WMS twins 0.644 (miss even
+  before their KB signature).
+- Hashing stays the default (deterministic, dependency-free, CI-fast);
+  the transformer is the documented production option, selected by
+  GW_EMBEDDER, behind the unchanged Embedder interface.

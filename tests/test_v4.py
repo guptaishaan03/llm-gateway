@@ -71,3 +71,22 @@ def test_codel_sheds_stale_waiters_under_overload():
     statuses = [s for s, _, _ in results]
     assert gw.shed_delay_count > 0
     assert 503 in statuses and 200 in statuses
+
+def test_transformer_embedder_when_available():
+    """D3 component: real embeddings behind the same interface. Skipped
+    (not failed) where the model is not installed/cached — CI runs the
+    deterministic hashing embedder by default."""
+    import pytest
+    try:
+        from gateway.embeddings import TransformerEmbedder, cosine
+    except Exception:
+        pytest.skip("fastembed not installed")
+    try:
+        e = TransformerEmbedder()
+    except Exception:
+        pytest.skip("transformer model not available")
+    a = e.embed("What is the status of order ORD-1001?")
+    b = e.embed("Please tell me the current status of ORD-1001")
+    c = e.embed("How many units of SKU-5001 are available in inventory?")
+    assert len(a) == 384
+    assert cosine(a, b) > cosine(a, c)

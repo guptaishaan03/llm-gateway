@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 
 from .cache import SemanticCache
 from .config import Settings
-from .embeddings import HashingEmbedder
+from .embeddings import make_embedder
 from .providers import (CircuitBreaker, MockCheapProvider, MockProvider,
                         ProviderChain, ProviderError, cheap_confidence)
 from .ratelimit import TokenBucketLimiter
@@ -36,7 +36,7 @@ class Gateway:
     def __init__(self, settings: Settings | None = None):
         self.settings = settings or Settings()
         s = self.settings
-        self.cache = SemanticCache(HashingEmbedder(), threshold=s.cache_threshold,
+        self.cache = SemanticCache(make_embedder(s.embedder), threshold=s.cache_threshold,
                                    max_entries=s.cache_max_entries, ttl_s=s.cache_ttl_s,
                                    entity_guard=s.entity_guard,
                                    intent_partition=s.intent_partition)

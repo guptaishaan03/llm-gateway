@@ -108,7 +108,8 @@ async def main() -> None:
            "cost_saving_pct": round(saving, 1),
            "provider_call_reduction_pct": round((1 - guarded["provider_calls"] / off["provider_calls"]) * 100, 1) if off["provider_calls"] else 0.0}
     os.makedirs("results", exist_ok=True)
-    with open("results/ops_bench.json", "w") as f:
+    import os as _os
+    with open(_os.environ.get("OPS_BENCH_OUT", "results/ops_bench.json"), "w") as f:
         json.dump(out, f, indent=2)
     print(json.dumps(out, indent=2))
 
