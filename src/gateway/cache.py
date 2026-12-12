@@ -28,7 +28,24 @@ class CacheEntry:
 class SemanticCache:
     def __init__(self, embedder: Embedder, threshold: float = 0.82,
                  max_entries: int = 512, ttl_s: float = 3600.0,
-                 entity_guard: bool = True, intent_partition: bool = False):
+                 entity_guard: bool = True, intent_partition: bool = False,
+                 store_path: str | None = None):
+        # store_path (component 2): durable SQLite backing — entries
+        # survive process restarts with guard/TTL/invalidation semantics
+        # unchanged (Kleppmann ch.3: the cache is a derived store; its
+        # index structure — signature partition, TTL — is part of the
+        # data, not the process). Single-node durability; a multi-node
+        # deployment swaps this file for Redis behind the same class.
+        self._db = None
+        if store_path:
+            import sqlite3
+            self._db = sqlite3.connect(store_path, check_same_thread=False)
+            self._db.execute("PRAGMA journal_mode=WAL")
+            self._db.execute(
+                "CREATE TABLE IF NOT EXISTS cache_entries ("
+                "prompt TEXT PRIMARY KEY, response TEXT, provider TEXT,"
+                " signature TEXT, intent TEXT, embedding TEXT, created_at REAL)")
+            self._db.commit()
         self.embedder = embedder
         self.threshold = threshold
         self.max_entries = max_entries
@@ -40,6 +57,17 @@ class SemanticCache:
         # shipped only if the v3 bench measures guarded NH-intent > 0.
         self.intent_partition = intent_partition
         self._store: "OrderedDict[str, CacheEntry]" = OrderedDict()
+        if self._db is not None:
+            import json as _json
+            now = time.time()
+            for prompt, response, provider, sig, intent, emb, created in self._db.execute(
+                    "SELECT prompt, response, provider, signature, intent, embedding, created_at"
+                    " FROM cache_entries ORDER BY created_at"):
+                if now - created <= ttl_s:
+                    self._store[prompt] = CacheEntry(
+                        prompt=prompt, embedding=_json.loads(emb), response=response,
+                        provider=provider, created_at=created,
+                        signature=tuple(_json.loads(sig)), intent=intent)
         self.hits = 0
         self.misses = 0
         self.invalidations = 0
@@ -59,6 +87,7 @@ class SemanticCache:
         for key, entry in list(self._store.items()):
             if now - entry.created_at > self.ttl_s:
                 del self._store[key]
+                self._persist_delete(key)
                 continue
             if self.entity_guard and entry.signature != sig:
                 continue  # entity guard: never serve another entity's answer
@@ -75,16 +104,34 @@ class SemanticCache:
         self.misses += 1
         return None
 
+    def _persist_put(self, entry: CacheEntry) -> None:
+        if self._db is not None:
+            import json as _json
+            self._db.execute(
+                "INSERT OR REPLACE INTO cache_entries VALUES (?,?,?,?,?,?,?)",
+                (entry.prompt, entry.response, entry.provider,
+                 _json.dumps(list(entry.signature)), entry.intent,
+                 _json.dumps(entry.embedding), entry.created_at))
+            self._db.commit()
+
+    def _persist_delete(self, prompt: str) -> None:
+        if self._db is not None:
+            self._db.execute("DELETE FROM cache_entries WHERE prompt = ?", (prompt,))
+            self._db.commit()
+
     def put(self, prompt: str, response: str, provider: str) -> None:
         if intent_of(prompt) == "order_entry":
             return  # see get(): creations are not cacheable
-        self._store[prompt] = CacheEntry(
+        entry = CacheEntry(
             prompt=prompt, embedding=self.embedder.embed(prompt),
             response=response, provider=provider, created_at=time.time(),
             signature=entity_signature(prompt), intent=intent_of(prompt))
+        self._store[prompt] = entry
+        self._persist_put(entry)
         self._store.move_to_end(prompt)
         while len(self._store) > self.max_entries:
-            self._store.popitem(last=False)
+            evicted, _ = self._store.popitem(last=False)
+            self._persist_delete(evicted)
 
     def invalidate(self, entity_type: str | None = None, all_entries: bool = False) -> int:
         """Semantic invalidation (v3 item 3 / OpsGraph B4): drop cached
@@ -96,6 +143,9 @@ class SemanticCache:
         if all_entries:
             n = len(self._store)
             self._store.clear()
+            if self._db is not None:
+                self._db.execute("DELETE FROM cache_entries")
+                self._db.commit()
             self.invalidations += n
             return n
         if not entity_type:
@@ -105,6 +155,7 @@ class SemanticCache:
                   if any(sig.startswith(prefix) for sig in e.signature)]
         for k in doomed:
             del self._store[k]
+            self._persist_delete(k)
         self.invalidations += len(doomed)
         return len(doomed)
 
@@ -114,4 +165,5 @@ class SemanticCache:
                 "misses": self.misses,
                 "hit_rate": round(self.hits / total, 4) if total else 0.0,
                 "invalidations": self.invalidations,
-                "threshold": self.threshold}
+                "threshold": self.threshold,
+                "persistent": self._db is not None}

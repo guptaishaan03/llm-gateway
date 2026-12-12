@@ -201,3 +201,27 @@ arm's numbers. It was half right:
 - Hashing stays the default (deterministic, dependency-free, CI-fast);
   the transformer is the documented production option, selected by
   GW_EMBEDDER, behind the unchanged Embedder interface.
+
+## Component build 2 — persistent cache (SQLite), semantics unchanged (2026-12-12)
+Source: `results/persistence_bench.json` (`python
+loadtest/persistence_bench.py`, first 300 frozen requests).
+
+| Arm | Hits | Hit rate | Avg latency |
+|---|---|---|---|
+| In-memory (v1–v4 behaviour) | 245 | 0.8167 | 8.18 ms |
+| SQLite-backed (`GW_CACHE_DB`) | 245 | 0.8167 | 8.26 ms |
+| SQLite, **restarted mid-traffic** | 100 + **145** | 0.667 + **0.967** | — |
+
+- Identical hit counts: persistence changes where entries live, not
+  what the cache decides — guard, TTL, LRU and invalidation semantics
+  are per-entry data (signature, intent, created_at, embedding) and
+  are stored with the entry. Invalidation and TTL expiry delete rows;
+  a restart cannot resurrect them (all three are unit-tested across
+  a rebuild).
+- The restart arm is the proof: after the gateway object is discarded
+  and rebuilt on the same file, the second half hits 96.7% — the
+  warm-up the first half paid for (66.7%) is *kept*, not repaid.
+- Cost: +0.08 ms average latency (~1%) at this scale. Boundary,
+  stated: this is single-node durability (SQLite, WAL). A multi-node
+  deployment swaps the file for Redis behind the same SemanticCache
+  class; nothing else in the gateway changes.

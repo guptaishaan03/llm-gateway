@@ -12,6 +12,7 @@ class Settings:
     queue_max_waiting: int = int(os.getenv("GW_QUEUE_MAX", "1000"))  # memory backstop; delay shedding is the operative limit (SPEC_V4 §7)
     max_concurrency: int = int(os.getenv("GW_MAX_CONCURRENCY", "8"))
     embedder: str = os.getenv("GW_EMBEDDER", "hashing")   # hashing | transformer (D3)
+    cache_db_path: str | None = os.getenv("GW_CACHE_DB") or None   # SQLite persistence (component 2)
     cascade_tau: float | None = (float(os.environ["GW_CASCADE_TAU"]) if "GW_CASCADE_TAU" in os.environ else None)
     verify_high_stakes: bool = os.getenv("GW_VERIFY_HS", "1") != "0"
     shed_policy: str = os.getenv("GW_SHED_POLICY", "delay")   # depth | delay — delay won the SPEC_V4 A/B (64 vs 32 served-in-SLO)
