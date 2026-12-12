@@ -16,7 +16,7 @@
     "entity_errors": 0,
     "cost_usd_total": 0.014624,
     "cost_per_1k_requests_usd": 0.0244,
-    "avg_latency_ms": 13.97
+    "avg_latency_ms": 13.64
   },
   "cache_off": {
     "cache": "off",
@@ -34,7 +34,7 @@
     "entity_errors": 0,
     "cost_usd_total": 0.055124,
     "cost_per_1k_requests_usd": 0.0919,
-    "avg_latency_ms": 46.8
+    "avg_latency_ms": 47.18
   },
   "cache_unguarded": {
     "cache": "unguarded",
@@ -56,7 +56,7 @@
     "entity_errors": 402,
     "cost_usd_total": 0.010242,
     "cost_per_1k_requests_usd": 0.0171,
-    "avg_latency_ms": 11.47
+    "avg_latency_ms": 10.77
   },
   "guard_effect": {
     "negative_hits_prevented": 402,

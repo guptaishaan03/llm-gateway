@@ -225,3 +225,14 @@ loadtest/persistence_bench.py`, first 300 frozen requests).
   stated: this is single-node durability (SQLite, WAL). A multi-node
   deployment swaps the file for Redis behind the same SemanticCache
   class; nothing else in the gateway changes.
+
+*Measurement note (2026-12-12, push-loop re-run):* re-running the
+three-arm bench on current code reproduces the guarded arm exactly
+(542 hits, 0 negative hits, 73.5% saving) but the unguarded arm now
+shows 402 negative hits instead of v3's 492. The difference is v4's
+verification repairing the unguarded arm's high-stakes slice: PO-status
+hits are verified before serving in every arm, so ~90 wrong PO answers
+are caught and replaced before the grader sees them. The unguarded arm
+is therefore no longer a pure no-guard control on the PO slice — the
+v3 number stands as the pre-verification measurement, and this note
+exists so the two numbers are never compared naively.
