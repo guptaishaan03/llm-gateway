@@ -48,3 +48,96 @@
 - **hiring_signals:** None stated in the blog posts read — no roles, job openings or hiring skills are mentioned in any of the 4 posts. (Outside the blog: the launch announcement says the seed funding will be used to "expand Pedestal's product and engineering teams" and grow its go-to-market organization — an announcement statement, not a blog hiring signal.)
 
 - **gateway_relevance:** Pedestal's own stated pains map most directly to the gateway's eval gate and cost telemetry: they name "validate"ability/audit trails and per-query cost (4× cost for worse answers at long context) as what blocks production, which is exactly what an eval gate plus per-client cost/latency telemetry measures. Their Part 2 critique of provider prompt caching — no semantic invalidation, stale rules served until flushed — is the gap an entity-guarded semantic cache is built to close, provided cached answers are partitioned and invalidated per order/shipment/customer entity rather than by prompt prefix alone. Queue+backpressure and provider fallback have no stated pain to attach to in their posts (INFERRED only, from their stated thousands-of-interactions-a-day scale), so they are the weakest part of the pitch to this company.
+
+
+## Delta — 2026-12-13 (second research pass)
+
+Everything below was read on pedestal.ai or the named third-party source on
+2026-12-13. Items are NEW or CHANGED vs the 2026-12-09/10 profile above.
+
+### Product surface expanded well beyond Agents
+- Homepage redesigned: headline "AI for complex operations"; framing is now
+  "Your Logistics Coworker" with three lines — Operational insights,
+  **Predictions**, Agentic workflows. (pedestal.ai, read 2026-12-13)
+- **NEW product: Predictions** — "Your AI data scientist"
+  (pedestal.ai/product/predictions): builds predictive models from customer
+  history, **backtests before saving** ("tests the model on months it never
+  saw"), weekly **champion/challenger where "a person approves every
+  change."** Page example (labelled on-page as sample data): ETA dates
+  "1.3 days off on average, against 3.2 for your current rule."
+- Agents page changed: adds "Build your own agent… from first idea to
+  production in about a month"; systems list now also names Maintenance,
+  Telematics, "Phone & text," "Slack & Teams"; footer: "Every agent runs on
+  Knowledge, the Context Layer, with the same Intelligence behind it."
+- **NEW integrations hub** (pedestal.ai/integrations) with per-warehouse
+  pages. Databricks page read in full: governance via Unity Catalog;
+  "Your VPC or on-prem — AWS, Azure, or GCP — Native to Snowflake,
+  Databricks, SAP"; "Your data never leaves your environment"; "You leave,
+  the code stays"; "GDPR compliant"; "SSO and role-based access."
+  Snowflake and BigQuery pages exist with the same claims block
+  (search-snippet level). Warehouse page: "Connects to Snowflake, Databricks,
+  BigQuery, Fabric, and the operational systems around them — WMS, TMS, OMS,
+  ERP." Homepage offers a live "Try it on Databricks" deployment.
+- Third-party catalogue (agenccy.ai, compiled from Pedestal's own pages,
+  Nov 2026 — not re-verified page-by-page): named products also include
+  Intelligence (conversational analysis, recommendation cards in Slack/
+  Teams), Knowledge (the Context Layer), Customer Portal (white-labelled
+  answers/analytics for a customer's own customers), Document Intelligence
+  (extraction/validation against "300+ or 400+ document formats").
+
+### Customers are now named (profile previously had none)
+- Homepage logo wall (read 2026-12-13): **Wayfair, US Farathane, Marcal,
+  RESRG Automotive, Lakeside Book Company, Matson** — "Trusted by operations
+  leaders in retail, manufacturing and transportation."
+- **Maersk** customer story (pedestal.ai/customers/maersk): AI answers on
+  customs data "built on the knowledge of its trade and compliance experts";
+  expertise captured "in a governed knowledge layer, validated against
+  Maersk's own data"; access being extended to selected customers. No hard
+  metrics on the page.
+- Homepage story cards: "A Fortune 500 retailer — 20% fewer missed
+  deliveries"; "A paper goods manufacturer — 25+ critical insights a week,
+  sent to the C-suite." TechCrunch (2026-11-17, read in full) identifies the
+  20% deployment as "a major furniture company" whose system "would call
+  customers 30 minutes before a delivery and collect any special
+  instructions; if the call didn't go through, a text would be sent."
+- New scale figure (warehouse page, snippet level): "20% missed-delivery
+  reduction at 4M packages/month" (Retail & E-commerce).
+
+### Pricing is now public (scoped go-live, not ongoing rates)
+- Homepage (read 2026-12-13): "We get your logistics agents into production
+  in 1 month" — 1. "1 hour — Pick your first use case"; 2. "1 week — Try a
+  working prototype — No cost if it's a fit for both sides"; 3. "1 month —
+  Go live in production — **$25K to $50K**." No per-seat/usage pricing on any
+  page read; motion remains demo + scoping.
+
+### Company facts enriched
+- Full seed syndicate (TechCrunch 2026-11-17 + PR Newswire): led by Eclipse,
+  with RRE, Converge VC, Timescale Ventures, VitalStage. CEO Raj Aggarwal
+  confirmed; HQ Boston. No funding announcement after the 2026-11-17 seed
+  as of 2026-12-13.
+- Third-party only (beri.net, NOT verified on pedestal.ai): co-founders Raj
+  Aggarwal (CEO, formerly GM of generative AI at AWS) and Henry Cipolla
+  (CTO), previously Localytics and Demand Sage.
+- "SOC 2 compliant" now stated on the homepage. Deployment emphasis:
+  "Pedestal runs next to your data, in your cloud or on your data
+  warehouse"; "Uses your access controls"; "Logs every action — Each step
+  an agent takes is on record."
+- TechCrunch (paraphrasing Aggarwal): deliveries are "particularly
+  well-suited to training reinforcement learning systems… high volumes and
+  easily measured outcomes."
+
+### Blog
+- 1 new post: "The Rubber Duck That Talks Back" — Jake Moses (no date
+  shown; live on the site but not surfaced in the fetched /engineering
+  index). Process post: voice dictation (Superwhisper/Wispr Flow), then
+  "Claude takes the raw transcript" — the only model naming anywhere is
+  internal tooling. Knowledge Series Part 3 still NOT published.
+
+### Careers — still nothing verifiable
+- No careers page or job listing reachable on pedestal.ai; no posting found
+  on Greenhouse/Lever/Ashby. Third-party trackers conflict (Work Insiders
+  lists 1 "Senior / Staff Software Engineer, AI" role while its own funding
+  page says no public board; an H-1B aggregator lists a certified case for
+  "Pedestal AI Inc.", Cambridge MA, "Software Development Engineer",
+  $155,000/yr — aggregator data only). Caution: all "Senior AI/ML Engineer"
+  results in search are Pedestal Health (a different company).

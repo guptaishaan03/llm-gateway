@@ -86,3 +86,38 @@ ops-agent startups will actually adopt.
 - Eval gate is substring-based, single-run — τ-bench says that overstates
   reliability. §2.2 fixes it.
 - Fallback is static order, not scored routing — §2.4 fixes it.
+
+
+## Addendum — 2026-12-13 (Pedestal delta + market refresh)
+
+Sources: `company-profiles/pedestal-ai.md` Delta 2026-12-13 and
+`market-demand-2026-12-13.md` (both in this folder).
+
+**What changed at Pedestal, and what it imposes on the build:**
+1. **Predictions is a new product line** — backtested models, weekly
+   champion/challenger, human-approved promotion. OpsGraph has no
+   counterpart → new coverage row 17 (Predictions agent: backtest on held-out
+   months + champion/challenger with human-approved promotion), queued.
+2. **Deployment/governance claims hardened**: VPC/on-prem, data never leaves
+   the customer's environment, SSO + role-based access, every action logged.
+   The gateway's queued component 5 (auth + tenant quotas) now maps to a
+   named Pedestal claim — RBAC joins its scope.
+3. **Pricing is public at the go-live layer**: $25K–$50K to production in
+   1 month, free 1-week prototype. BUSINESS_MODEL.md updated — the
+   "pricing not published" note now applies only to ongoing rates.
+4. **Named customers** (Wayfair, Maersk, Matson, +3) and the Maersk customs
+   story validate the CustomsCompliance + governed-Knowledge pairing already
+   built; the furniture-retailer delivery-call detail (call 30 min before,
+   text fallback) matches DeliveryCoordination's channel-fallback design.
+
+**What the market refresh changes:**
+5. The portfolio already aims at the measured demand centre — agents + MCP
+   (OpsGraph ships an MCP server) + evals (the gateway's oracle-graded gate)
+   + serving (goodput/CoDel/cascade) — and serving carries the largest pay
+   premium (+15%, Landed). No pivot imposed; the gap-analysis baseline's
+   APIs figure (26.6%) is superseded as a likely undercount (~47–50%).
+6. New queue item (research, not code): re-run the original 980-JD harvest
+   like-for-like so category movement is measured, not cross-corpus inferred.
+7. "AI Reliability Engineer" (SLOs, deployment gates, incident response for
+   agent failures) names exactly the gateway's telemetry + shedding +
+   verify-then-serve surface — worth one line in the showcase mapping.
