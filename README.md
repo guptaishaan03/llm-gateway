@@ -44,7 +44,8 @@ flowchart LR
 **Docs:** [BENCH.md](BENCH.md) (all measurements) ·
 [docs/SHOWCASE.md](docs/SHOWCASE.md) (the three production blockers, answered) ·
 [ARCHITECTURE.md](ARCHITECTURE.md) (decision log + failure log, two-book rule) ·
-[docs/ROADMAP.md](docs/ROADMAP.md) (what's done, what's next)
+[docs/ROADMAP.md](docs/ROADMAP.md) (what's done, what's next) ·
+[docs/IDEOLOGY.md](docs/IDEOLOGY.md) (the build standard)
 
 ---
 

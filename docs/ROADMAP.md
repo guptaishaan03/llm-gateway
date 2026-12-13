@@ -2,6 +2,7 @@
 
 The single consolidated list. Detail lives in the linked docs; this file
 only tracks state. Updated 2026-12-13.
+Build standard: docs/IDEOLOGY.md (the five rules every session here follows).
 
 ## Done
 
