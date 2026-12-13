@@ -1,4 +1,52 @@
-# llm-gateway — LLM Gateway / Agent Runtime
+# llm-gateway — the gateway that refuses to serve the wrong order's status
+
+![llm-gateway](docs/assets/hero.webp)
+
+[![CI](https://github.com/guptaishaan03/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/guptaishaan03/llm-gateway/actions/workflows/ci.yml)
+![tests](https://img.shields.io/badge/tests-43%20passing-brightgreen)
+![eval](https://img.shields.io/badge/eval-pass%5Ek%201.0%20(oracle--graded)-brightgreen)
+![python](https://img.shields.io/badge/python-3.12-blue)
+
+> A plain semantic cache, pointed at supply-chain traffic, serves **another
+> order's status 83% of the time it hits**. This gateway was built to make
+> that number **zero** — and to publish what the fix costs.
+
+## The numbers (every one reproducible — see [BENCH.md](BENCH.md))
+
+| Result | Number |
+|---|---|
+| Wrong-entity answers from an unguarded semantic cache (600 frozen ops requests) | **492 (83% of hits)** |
+| Wrong-entity answers with the entity guard on | **0** |
+| Cost saved by the guarded cache | **90.1%** |
+| Stale high-stakes answers caught by verify-then-serve | **40 / 40** — and priced: saving drops to 73.5% |
+| Cascade routing vs expensive-only, at equal accuracy | **57.3% cheaper** |
+| Eval gate | pass^1 = pass^4 = **1.0**, independent oracle, mismatch 0 |
+| Real provider | Groq behind the chain (`GW_PROVIDER=groq`), live smoke 3/3 |
+
+## How a request flows
+
+```mermaid
+flowchart LR
+    A[Client] --> B[Rate limiter<br/>per-client token bucket]
+    B --> C[Bounded queue<br/>CoDel delay shedding]
+    C --> D{Entity-guarded<br/>semantic cache}
+    D -- hit, verified --> E[Response]
+    D -- miss --> F[Cascade router<br/>cheap tier + confidence]
+    F -- confident --> E
+    F -- escalate --> G[Provider chain<br/>fallback + circuit breaker]
+    G --> H[Groq · real LLM] 
+    G --> I[Mock providers<br/>deterministic bench path]
+    H --> E
+    I --> E
+    E --> J[(Telemetry<br/>cost · latency · p50/p95/p99)]
+```
+
+**Docs:** [BENCH.md](BENCH.md) (all measurements) ·
+[docs/SHOWCASE.md](docs/SHOWCASE.md) (the three production blockers, answered) ·
+[ARCHITECTURE.md](ARCHITECTURE.md) (decision log + failure log, two-book rule) ·
+[docs/ROADMAP.md](docs/ROADMAP.md) (what's done, what's next)
+
+---
 
 A production-grade LLM gateway service: **semantic caching, per-client rate
 limiting, a bounded queue with backpressure, provider fallback with circuit
