@@ -12,6 +12,8 @@ class Settings:
     queue_max_waiting: int = int(os.getenv("GW_QUEUE_MAX", "1000"))  # memory backstop; delay shedding is the operative limit (SPEC_V4 §7)
     max_concurrency: int = int(os.getenv("GW_MAX_CONCURRENCY", "8"))
     embedder: str = os.getenv("GW_EMBEDDER", "hashing")   # hashing | transformer (D3)
+    provider: str = os.getenv("GW_PROVIDER", "mock")   # mock | groq (component 3)
+    groq_model: str = os.getenv("GW_GROQ_MODEL", "openai/gpt-oss-120b")
     cache_db_path: str | None = os.getenv("GW_CACHE_DB") or None   # SQLite persistence (component 2)
     cascade_tau: float | None = (float(os.environ["GW_CASCADE_TAU"]) if "GW_CASCADE_TAU" in os.environ else None)
     verify_high_stakes: bool = os.getenv("GW_VERIFY_HS", "1") != "0"

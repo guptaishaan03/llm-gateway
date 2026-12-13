@@ -236,3 +236,22 @@ are caught and replaced before the grader sees them. The unguarded arm
 is therefore no longer a pure no-guard control on the PO slice — the
 v3 number stands as the pre-verification measurement, and this note
 exists so the two numbers are never compared naively.
+
+## Component 3 — real provider (Groq), 2026-12-13
+
+`GroqProvider` puts a real LLM behind the provider chain, opt-in with
+`GW_PROVIDER=groq` (mock stays the default and the bench path, so every
+number above remains reproducible). The API key never enters the gateway
+process: the provider calls the Groq connector's helper, which attaches
+the vault-held credential via the surrogate exchange. Live smoke
+(`loadtest/groq_smoke.py`, 3 real calls, `results/groq_smoke.json`):
+**3/3 answered, 0 failures, 650–960 ms end-to-end** including subprocess
+spawn, on `openai/gpt-oss-120b`. Honest limits: (1) the connected key is
+Groq's free tier (~30 req/min, ~1k/day) — the chain falls back to the
+mock secondary when it errors, and cost telemetry reports $0 because the
+tier is free; (2) the real model has no access to the simulated ops data
+— asked for ORD-1001's status it correctly said it has no order access.
+Grounding a real model in the ops systems is what the OpsGraph MCP tools
+are for; the mock ops responder remains the deterministic bench fixture.
+Production shape: direct SDK client, key in a secrets manager, same
+`complete()` interface.

@@ -227,3 +227,71 @@ class MockCheapProvider:
     def cost_usd(self, result: ProviderResult) -> float:
         pin, pout = self.PRICES[self.name]
         return (result.input_tokens * pin + result.output_tokens * pout) / 1000.0
+
+
+# --- Real provider: Groq, via the user's connector (component 3) ----------
+# The API key never enters this process. The provider shells out to the
+# Groq connector's helper (groq_chat.py), which attaches the vault-held
+# credential through the surrogate exchange — the sanctioned credential
+# path on this machine. A production deployment swaps the subprocess
+# bridge for a direct SDK client with the key in a secrets manager,
+# behind this same complete() interface. Cost telemetry reports $0:
+# the connected key is on Groq's free tier (~30 req/min, ~1k req/day),
+# which is also why the mock chain stays the bench path — published
+# numbers remain reproducible without spending the daily quota.
+import os as _os, sys as _sys
+GROQ_HELPER = _os.path.expanduser(
+    "~/workspace/custom-connectors/custom.groq/bin/groq_chat.py")
+
+class GroqProvider:
+    PRICES = {"groq": (0.0, 0.0)}   # free tier — see note above
+    name = "groq"
+
+    def __init__(self, model: str = "openai/gpt-oss-120b", runner=None,
+                 timeout_s: float = 120.0):
+        self.model = model
+        self.calls = 0
+        self.failures = 0
+        self.timeout_s = timeout_s
+        self._runner = runner        # injectable for tests: async (prompt) -> str
+
+    async def _helper_runner(self, prompt: str) -> str:
+        proc = await asyncio.create_subprocess_exec(
+            _sys.executable, GROQ_HELPER, "--model", self.model,
+            "--prompt", prompt,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        try:
+            out, err = await asyncio.wait_for(proc.communicate(),
+                                              timeout=self.timeout_s)
+        except asyncio.TimeoutError:
+            proc.kill()
+            raise ProviderError(f"groq: helper timed out after {self.timeout_s}s")
+        if proc.returncode != 0:
+            raise ProviderError(
+                f"groq: helper exited {proc.returncode}: "
+                f"{err.decode(errors='replace')[-300:]}")
+        return out.decode(errors="replace").strip()
+
+    async def complete(self, prompt: str) -> ProviderResult:
+        self.calls += 1
+        start = time.perf_counter()
+        try:
+            text = await (self._runner or self._helper_runner)(prompt)
+        except ProviderError:
+            self.failures += 1
+            raise
+        except Exception as e:
+            self.failures += 1
+            raise ProviderError(f"groq: {e}") from e
+        if not text or not text.strip():
+            self.failures += 1
+            raise ProviderError("groq: empty response")
+        text = text.strip()
+        return ProviderResult(
+            text=text, provider=self.name,
+            input_tokens=estimate_tokens(prompt),
+            output_tokens=estimate_tokens(text),
+            latency_ms=(time.perf_counter() - start) * 1000)
+
+    def cost_usd(self, result: ProviderResult) -> float:
+        return 0.0

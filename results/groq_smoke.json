@@ -1,0 +1,25 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "calls": 3,
+ "failures": 0,
+ "results": [
+  {
+   "prompt": "What is the status of order ORD-1001? Answer in one short sentence.",
+   "provider": "groq",
+   "latency_ms": 960.0,
+   "answer_prefix": "I\u2019m sorry, but I don\u2019t have access to order information."
+  },
+  {
+   "prompt": "What does WMS stand for? Answer in one short sentence.",
+   "provider": "groq",
+   "latency_ms": 652.5,
+   "answer_prefix": "WMS stands for **Warehouse Management System**."
+  },
+  {
+   "prompt": "Name one benefit of semantic caching for LLM gateways, in one sentence.",
+   "provider": "groq",
+   "latency_ms": 832.9,
+   "answer_prefix": "Semantic caching lets LLM gateways quickly serve repeated or similar queries from stored embeddings, dramatically cutting latency and token costs while preservi"
+  }
+ ]
+}

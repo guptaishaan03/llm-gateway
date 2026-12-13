@@ -18,8 +18,8 @@ from pydantic import BaseModel, Field
 from .cache import SemanticCache
 from .config import Settings
 from .embeddings import make_embedder
-from .providers import (CircuitBreaker, MockCheapProvider, MockProvider,
-                        ProviderChain, ProviderError, cheap_confidence)
+from .providers import (CircuitBreaker, GroqProvider, MockCheapProvider,
+                        MockProvider, ProviderChain, ProviderError, cheap_confidence)
 from .ratelimit import TokenBucketLimiter
 from .telemetry import RequestRecord, Telemetry
 
@@ -44,8 +44,14 @@ class Gateway:
                                    store_path=s.cache_db_path)
         self.limiter = TokenBucketLimiter(capacity=s.rate_capacity,
                                           refill_per_s=s.rate_refill_per_s)
-        self.providers = [MockProvider("mock-primary", latency_s=0.02),
-                          MockProvider("mock-secondary", latency_s=0.03)]
+        if s.provider == "groq":
+            # real primary (Groq via connector), mock fallback keeps the
+            # service up when the free tier rate-limits (component 3)
+            self.providers = [GroqProvider(model=s.groq_model),
+                              MockProvider("mock-secondary", latency_s=0.03)]
+        else:
+            self.providers = [MockProvider("mock-primary", latency_s=0.02),
+                              MockProvider("mock-secondary", latency_s=0.03)]
         self.chain = ProviderChain(self.providers,
                                    CircuitBreaker(s.breaker_fail_threshold, s.breaker_reset_s))
         self.telemetry = Telemetry()
