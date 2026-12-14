@@ -27,19 +27,20 @@
 
 ```mermaid
 flowchart LR
-    A[Client] --> B[Rate limiter<br/>per-client token bucket]
-    B --> C[Bounded queue<br/>CoDel delay shedding]
-    C --> D{Entity-guarded<br/>semantic cache}
-    D -- hit, verified --> E[Response]
-    D -- miss --> F[Cascade router<br/>cheap tier + confidence]
-    F -- confident --> E
-    F -- escalate --> G[Provider chain<br/>fallback + circuit breaker]
-    G --> H[Groq · real LLM] 
-    G --> I[Mock providers<br/>deterministic bench path]
-    H --> E
-    I --> E
-    E --> J[(Telemetry<br/>cost · latency · p50/p95/p99)]
+    A[Client] --> B[Rate limiter]
+    B --> C{Entity-guarded cache}
+    C -->|hit, verified| D[Response]
+    C -->|miss| E[Bounded queue]
+    E --> F[Cascade router]
+    F --> G[Provider chain]
+    G --> D
+    D --> H[Telemetry]
 ```
+
+The request path in the order the code runs it: rate limit first, then
+the entity-guarded cache, then the bounded queue, the cascade router and
+the provider chain (Groq when configured, deterministic mocks on the
+bench path). Every outcome lands in telemetry.
 
 **Docs:** [BENCH.md](BENCH.md) (all measurements) ·
 [docs/SHOWCASE.md](docs/SHOWCASE.md) (the three production blockers, answered) ·
