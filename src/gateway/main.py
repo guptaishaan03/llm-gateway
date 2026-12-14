@@ -15,6 +15,7 @@ from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from .auth import Authenticator, Principal
 from .cache import SemanticCache
 from .config import Settings
 from .embeddings import make_embedder
@@ -55,6 +56,17 @@ class Gateway:
                               MockProvider("mock-secondary", latency_s=0.03)]
         self.chain = ProviderChain(self.providers,
                                    CircuitBreaker(s.breaker_fail_threshold, s.breaker_reset_s))
+        # Component 5: auth is opt-in (GW_AUTH_ENABLED); when off, both
+        # are None and the request path below is byte-for-byte the old
+        # behaviour under the single implicit "default" tenant.
+        self.auth = Authenticator.from_spec(s.api_keys) if s.auth_enabled else None
+        # Per-tenant quota: a SEPARATE token bucket keyed by tenant.
+        # The per-client rate limiter bounds one caller's burst rate
+        # (fairness); the tenant quota bounds a whole tenant's aggregate
+        # consumption across all its clients/keys (budget / plan limit).
+        self.quota = (TokenBucketLimiter(capacity=s.tenant_quota_capacity,
+                                         refill_per_s=s.tenant_quota_refill_per_s)
+                      if s.tenant_quota_capacity else None)
         self.telemetry = Telemetry()
         self._sem = asyncio.Semaphore(s.max_concurrency)
         self._waiting = 0
@@ -88,23 +100,50 @@ class Gateway:
             return int(mm.group(1)) >= 400
         return False
 
-    async def handle_chat(self, req: ChatRequest) -> tuple[int, dict, dict]:
+    def _resolve_principal(self, req: ChatRequest, principal: Principal | None):
+        """Component 5 admission identity. Returns (tenant_id, client_id)
+        or None when auth is enabled and no valid principal was supplied.
+        With auth disabled the caller keeps its stated client_id under
+        the implicit "default" tenant — the pre-component-5 behaviour."""
+        if self.settings.auth_enabled:
+            if principal is None:
+                return None
+            return principal.tenant_id, principal.client_id
+        return "default", req.client_id
+
+    async def handle_chat(self, req: ChatRequest,
+                          principal: Principal | None = None) -> tuple[int, dict, dict]:
         start = time.perf_counter()
+        resolved = self._resolve_principal(req, principal)
+        if resolved is None:
+            self.telemetry.record(RequestRecord(
+                ts=time.time(), client_id=req.client_id, provider=None,
+                cache_hit=False, status="unauthorized",
+                latency_ms=(time.perf_counter() - start) * 1000))
+            return 401, {"error": "unauthorized", "detail": "missing or invalid API key"}, {}
+        tenant_id, client_id = resolved
         def done(status, provider=None, cache_hit=False, result=None, cost=0.0):
             self.telemetry.record(RequestRecord(
-                ts=time.time(), client_id=req.client_id, provider=provider,
+                ts=time.time(), client_id=client_id, provider=provider,
                 cache_hit=cache_hit, status=status,
                 latency_ms=(time.perf_counter() - start) * 1000,
                 input_tokens=result.input_tokens if result else 0,
                 output_tokens=result.output_tokens if result else 0,
-                cost_usd=cost))
-        # 1. rate limit
-        allowed, retry = self.limiter.allow(req.client_id)
+                cost_usd=cost, tenant_id=tenant_id))
+        # 0. per-tenant quota (aggregate budget; see __init__ note)
+        if self.quota is not None:
+            allowed, retry = self.quota.allow(tenant_id)
+            if not allowed:
+                done("tenant_quota_exceeded")
+                return 429, {"error": "tenant_quota_exceeded", "tenant_id": tenant_id,
+                             "retry_after_s": round(retry, 2)}, {"Retry-After": str(max(1, round(retry)))}
+        # 1. rate limit (per client)
+        allowed, retry = self.limiter.allow(client_id)
         if not allowed:
             done("rate_limited")
             return 429, {"error": "rate_limited", "retry_after_s": round(retry, 2)}, {"Retry-After": str(max(1, round(retry)))}
-        # 2. semantic cache
-        hit = self.cache.get(req.prompt)
+        # 2. semantic cache (tenant-isolated)
+        hit = self.cache.get(req.prompt, tenant_id=tenant_id)
         if hit is not None:
             if self.settings.verify_high_stakes and self._needs_verification(hit):
                 # verify-then-serve: ask the provider anyway; serve the
@@ -116,7 +155,7 @@ class Gateway:
                     fresh = None
                 if fresh is not None and fresh.text != hit.response:
                     self.verification_catches += 1
-                    self.cache.put(req.prompt, fresh.text, fresh.provider)
+                    self.cache.put(req.prompt, fresh.text, fresh.provider, tenant_id=tenant_id)
                     c = self._cost_of(fresh)
                     done("ok", provider=fresh.provider, result=fresh, cost=c)
                     return 200, {"response": fresh.text, "provider": fresh.provider,
@@ -179,13 +218,14 @@ class Gateway:
             if self._wait_times:
                 self._wait_times.popleft()
         # 4. store + respond
-        self.cache.put(req.prompt, result.text, result.provider)
+        self.cache.put(req.prompt, result.text, result.provider, tenant_id=tenant_id)
         done("ok", provider=result.provider, result=result, cost=cost)
         return 200, {"response": result.text, "provider": result.provider,
                      "cache_hit": False, "cost_usd": round(cost, 6),
                      "latency_ms": round(result.latency_ms, 2)}, {}
 
-    async def handle_chat_stream(self, req: ChatRequest):
+    async def handle_chat_stream(self, req: ChatRequest,
+                                 principal: Principal | None = None):
         """Streaming twin of handle_chat (component 4). Yields event
         dicts: token / done / error. Cache semantics, decided in the
         ROADMAP before building: a hit streams the cached answer in
@@ -194,20 +234,36 @@ class Gateway:
         High-stakes hits keep verify-then-serve (verified first, then
         streamed). Cascade routing does not apply on this path yet."""
         start = time.perf_counter()
+        resolved = self._resolve_principal(req, principal)
+        if resolved is None:
+            self.telemetry.record(RequestRecord(
+                ts=time.time(), client_id=req.client_id, provider=None,
+                cache_hit=False, status="unauthorized",
+                latency_ms=(time.perf_counter() - start) * 1000))
+            yield {"event": "error", "error": "unauthorized"}
+            return
+        tenant_id, client_id = resolved
         def record(status, provider=None, cache_hit=False, text="", ttft=None, cost=0.0):
             self.telemetry.record(RequestRecord(
-                ts=time.time(), client_id=req.client_id, provider=provider,
+                ts=time.time(), client_id=client_id, provider=provider,
                 cache_hit=cache_hit, status=status,
                 latency_ms=(time.perf_counter() - start) * 1000,
                 input_tokens=estimate_tokens(req.prompt),
                 output_tokens=estimate_tokens(text) if text else 0,
-                cost_usd=cost, ttft_ms=ttft))
-        allowed, retry = self.limiter.allow(req.client_id)
+                cost_usd=cost, ttft_ms=ttft, tenant_id=tenant_id))
+        if self.quota is not None:
+            allowed, retry = self.quota.allow(tenant_id)
+            if not allowed:
+                record("tenant_quota_exceeded")
+                yield {"event": "error", "error": "tenant_quota_exceeded",
+                       "retry_after_s": round(retry, 2)}
+                return
+        allowed, retry = self.limiter.allow(client_id)
         if not allowed:
             record("rate_limited")
             yield {"event": "error", "error": "rate_limited", "retry_after_s": round(retry, 2)}
             return
-        hit = self.cache.get(req.prompt)
+        hit = self.cache.get(req.prompt, tenant_id=tenant_id)
         if hit is not None:
             text = hit.response
             if self.settings.verify_high_stakes and self._needs_verification(hit):
@@ -218,7 +274,7 @@ class Gateway:
                     fresh = None
                 if fresh is not None and fresh.text != hit.response:
                     self.verification_catches += 1
-                    self.cache.put(req.prompt, fresh.text, fresh.provider)
+                    self.cache.put(req.prompt, fresh.text, fresh.provider, tenant_id=tenant_id)
                     text = fresh.text
             ttft = None
             for part in _word_chunks(text):
@@ -253,7 +309,7 @@ class Gateway:
             self._waiting -= 1
         text = "".join(parts)
         provider = self.chain.last_stream_provider
-        self.cache.put(req.prompt, text, provider)
+        self.cache.put(req.prompt, text, provider, tenant_id=tenant_id)
         record("ok", provider=provider, text=text, ttft=ttft)
         yield {"event": "done", "provider": provider, "cache_hit": False,
                "ttft_ms": round(ttft or 0.0, 2),
@@ -264,41 +320,79 @@ def create_app(gateway: Gateway | None = None) -> FastAPI:
     app = FastAPI(title="LLM Gateway / Agent Runtime", version="0.1.0")
     app.state.gateway = gw
 
+    def _principal(request: Request) -> Principal | None:
+        """Authenticate the X-API-Key header. None when auth is disabled
+        (routes then skip every check) or when the key is missing/invalid
+        (routes then 401)."""
+        if gw.auth is None:
+            return None
+        return gw.auth.authenticate(request.headers.get("x-api-key"))
+
+    def _forbidden(principal: Principal, endpoint: str) -> JSONResponse:
+        return JSONResponse(status_code=403, content={
+            "error": "forbidden",
+            "detail": f"role '{principal.role}' may not access {endpoint}"})
+
     @app.get("/health")
     async def health():
+        # liveness probe: deliberately unauthenticated, carries no tenant data
         return {"status": "ok", "providers": [p.name for p in gw.providers]}
 
     @app.post("/v1/chat")
     async def chat(req: ChatRequest, request: Request):
-        if req.client_id == "default":
+        principal = _principal(request)
+        if gw.auth is None and req.client_id == "default":
+            # legacy (auth off): an X-API-Key header doubles as client_id
             key = request.headers.get("x-api-key")
             if key:
                 req.client_id = key
-        status, body, headers = await gw.handle_chat(req)
+        status, body, headers = await gw.handle_chat(req, principal)
         return JSONResponse(status_code=status, content=body, headers=headers)
 
     @app.post("/v1/cache/invalidate")
-    async def invalidate(req: InvalidateRequest):
-        n = gw.cache.invalidate(entity_type=req.entity_type, intent=req.intent, all_entries=req.all)
+    async def invalidate(req: InvalidateRequest, request: Request):
+        tenant_scope = None  # None = all tenants (auth off, or admin)
+        if gw.auth is not None:
+            principal = _principal(request)
+            if principal is None:
+                return JSONResponse(status_code=401, content={
+                    "error": "unauthorized", "detail": "missing or invalid API key"})
+            if not principal.allows("invalidate"):
+                return _forbidden(principal, "invalidate")
+            if principal.role != "admin":
+                # operators invalidate only their own tenant's entries
+                tenant_scope = principal.tenant_id
+        n = gw.cache.invalidate(entity_type=req.entity_type, intent=req.intent,
+                                all_entries=req.all, tenant_id=tenant_scope)
         return {"invalidated": n, "reason": req.reason, "entries_remaining": len(gw.cache._store)}
 
     @app.post("/v1/chat/stream")
     async def chat_stream(req: ChatRequest, request: Request):
-        if req.client_id == "default":
+        principal = _principal(request)
+        if gw.auth is None and req.client_id == "default":
             key = request.headers.get("x-api-key")
             if key:
                 req = ChatRequest(prompt=req.prompt, client_id=key)
         import json as _json
         from fastapi.responses import StreamingResponse
         async def sse():
-            async for ev in gw.handle_chat_stream(req):
+            async for ev in gw.handle_chat_stream(req, principal):
                 event = ev.pop("event")
                 yield f"event: {event}\ndata: {_json.dumps(ev)}\n\n"
         return StreamingResponse(sse(), media_type="text/event-stream")
 
     @app.get("/metrics")
-    async def metrics():
+    async def metrics(request: Request):
+        if gw.auth is not None:
+            principal = _principal(request)
+            if principal is None:
+                return JSONResponse(status_code=401, content={
+                    "error": "unauthorized", "detail": "missing or invalid API key"})
+            if not principal.allows("metrics"):
+                return _forbidden(principal, "metrics")
         m = gw.telemetry.summary()
+        m["auth_enabled"] = gw.auth is not None
+        m["tenant_quota_rejected"] = gw.quota.rejected if gw.quota is not None else 0
         m["cache"] = gw.cache.stats()
         m["fallbacks"] = gw.chain.fallbacks
         m["rate_limiter_rejected"] = gw.limiter.rejected

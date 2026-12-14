@@ -1,7 +1,7 @@
 # Roadmap / task list — llm-gateway
 
 The single consolidated list. Detail lives in the linked docs; this file
-only tracks state. Updated 2026-12-13.
+only tracks state. Updated 2026-12-14.
 Build standard: docs/IDEOLOGY.md (the five rules every session here follows).
 
 ## Done
@@ -43,10 +43,21 @@ Build standard: docs/IDEOLOGY.md (the five rules every session here follows).
   only, mid-stream failures cache nothing); TTFT in telemetry; bench in
   BENCH.md / results/stream_bench.json. Cascade does not apply on the
   streaming path yet.
-- [ ] **Component 5 — auth + tenant quotas + RBAC**: API keys per client,
-  per-tenant cache isolation, role-based access on the invalidation and
-  metrics endpoints. (RBAC added 2026-12-13: Pedestal's public deployment
-  claims name SSO + role-based access.)
+- [x] **Component 5 — auth + tenant quotas + RBAC** (2026-12-14):
+  opt-in via `GW_AUTH_ENABLED=1` + `GW_API_KEYS`
+  (`key:tenant:role[:client_id]`); keys stored SHA-256-hashed,
+  constant-time compare. Roles reader/operator/admin: invalidation is
+  operator+ (tenant-scoped; admin cross-tenant), `/metrics` is
+  admin-only. Cache partitioned by `(tenant, prompt)` in memory and
+  SQLite — tenant B provably cannot hit tenant A's entry for an
+  identical prompt (unit + end-to-end + persistence tests).
+  Per-tenant quota (`GW_TENANT_QUOTA_CAPACITY`) is a separate
+  aggregate bucket from the per-client rate limit; exceeded → 429
+  `tenant_quota_exceeded`. Auth off = previous behaviour, suite
+  unchanged (63 tests pass, eval gates green). Decisions D8–D12 in
+  ARCHITECTURE.md. Honest limit: local API keys + RBAC only — no
+  SSO/OIDC, no rotation API. (RBAC added 2026-12-13: Pedestal's
+  public deployment claims name SSO + role-based access.)
 - [x] **OpsGraph W8 — Predictions agent** (built 2026-12-14 in the
   ops-agents repo): backtest gate on held-out months (challenger MAE
   0.3414d vs incumbent 0.8396d, simulated history) + human-approved

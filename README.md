@@ -3,7 +3,7 @@
 ![llm-gateway](docs/assets/hero.webp)
 
 [![CI](https://github.com/guptaishaan03/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/guptaishaan03/llm-gateway/actions/workflows/ci.yml)
-![tests](https://img.shields.io/badge/tests-48%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-63%20passing-brightgreen)
 ![eval](https://img.shields.io/badge/eval-pass%5Ek%201.0%20(oracle--graded)-brightgreen)
 ![python](https://img.shields.io/badge/python-3.12-blue)
 
@@ -23,6 +23,7 @@
 | Eval gate | pass^1 = pass^4 = **1.0**, independent oracle, mismatch 0 |
 | Real provider | Groq behind the chain (`GW_PROVIDER=groq`), live smoke 3/3 |
 | Streaming | SSE with cache-safe semantics — mid-stream failures cache **nothing**; TTFT tracked |
+| Auth + tenants (opt-in) | Hashed API keys, per-tenant cache isolation, per-tenant quotas, RBAC on invalidation/metrics (`GW_AUTH_ENABLED=1`) |
 
 ## How a request flows
 
@@ -93,10 +94,30 @@ its `demo_gateway.py` runs both together live.
 See [ARCHITECTURE.md](ARCHITECTURE.md) — request path, 12 alternatives
 considered, a decision log citing Kleppmann (*DDIA*) and Huyen (*Designing
 ML Systems*) per decision, a failure log, and honest limits (in-memory v1,
-mock providers for reproducible benches, Redis/auth/streaming as scoped
-next steps).
+mock providers for reproducible benches, Redis multi-node state as the
+remaining scoped next step).
 
 ## Endpoints
 - `POST /v1/chat` — `{prompt, client_id}` → `{response, provider, cache_hit, cost_usd, latency_ms}`; `429` rate-limited, `503` backpressure, `502` all providers down
+- `POST /v1/chat/stream` — SSE token/done/error events (component 4)
+- `POST /v1/cache/invalidate` — drop cached entries by entity type, intent, or all
 - `GET /metrics` — request counts, latency percentiles, cache stats, token/cost totals, provider health
 - `GET /health`
+
+## Auth, tenants, quotas (component 5, opt-in)
+Off by default — the gateway above behaves exactly as before. Turn it on with:
+```bash
+GW_AUTH_ENABLED=1 \
+GW_API_KEYS="key1:acme:reader,key2:acme:operator,key3:acme:admin" \
+GW_TENANT_QUOTA_CAPACITY=1000 \
+uvicorn gateway.main:app --app-dir src --port 8000
+```
+Clients send their key as `X-API-Key`. Keys are stored SHA-256-hashed
+only. Roles: `reader` (chat/stream), `operator` (+ invalidate, own
+tenant only), `admin` (+ `/metrics`, cross-tenant invalidate) —
+missing/invalid key → `401`, insufficient role → `403`. Cache entries
+are partitioned per tenant: one tenant can never be served another's
+cached answer. The per-tenant quota is an aggregate budget across all
+of a tenant's keys, distinct from the per-client rate limit; exceeding
+it returns `429 {"error": "tenant_quota_exceeded"}`. Local API keys +
+RBAC only — no SSO/OIDC (see ARCHITECTURE.md D8–D12).

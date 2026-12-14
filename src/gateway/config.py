@@ -24,3 +24,14 @@ class Settings:
     intent_partition: bool = os.getenv("GW_INTENT_PARTITION", "0") == "1"
     breaker_fail_threshold: int = int(os.getenv("GW_BREAKER_FAILS", "3"))
     breaker_reset_s: float = float(os.getenv("GW_BREAKER_RESET", "30"))
+    # Component 5 — auth + tenant quotas + RBAC. Opt-in like
+    # GW_EMBEDDER=transformer / GW_PROVIDER=groq: with GW_AUTH_ENABLED
+    # unset the gateway behaves exactly as before (no key required,
+    # single implicit "default" tenant).
+    auth_enabled: bool = os.getenv("GW_AUTH_ENABLED", "0") == "1"
+    api_keys: str = os.getenv("GW_API_KEYS", "")   # key:tenant:role[:client_id], comma-separated (see gateway/auth.py)
+    # Per-tenant quota: aggregate token bucket per tenant, enforced only
+    # when a capacity is configured. Distinct from the per-client rate
+    # limit above — see ARCHITECTURE.md D11.
+    tenant_quota_capacity: int | None = (int(os.environ["GW_TENANT_QUOTA_CAPACITY"]) if "GW_TENANT_QUOTA_CAPACITY" in os.environ else None)
+    tenant_quota_refill_per_s: float = float(os.getenv("GW_TENANT_QUOTA_REFILL", "5.0"))

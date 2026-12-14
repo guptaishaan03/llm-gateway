@@ -8,12 +8,17 @@ AI, Systems, APIs, and Evaluation.
 
 ## Request path
 ```
-client -> rate limit (token bucket, per client)
-       -> semantic cache (cosine over embeddings, threshold + TTL + LRU)
+client -> [auth: API key -> tenant + role]        (component 5, opt-in)
+       -> [tenant quota (token bucket, per tenant)] (component 5, opt-in)
+       -> rate limit (token bucket, per client)
+       -> semantic cache (cosine over embeddings, threshold + TTL + LRU,
+          partitioned by tenant)
        -> bounded queue (semaphore; full = fast 503 + Retry-After)
        -> provider chain (fallback, per-provider circuit breaker)
        -> cache store -> telemetry (latency, tokens, cost, outcome)
 ```
+Bracketed stages engage only when configured (`GW_AUTH_ENABLED=1`,
+`GW_TENANT_QUOTA_CAPACITY`); unconfigured, the path is the original one.
 
 ## Alternatives considered (researcher pass, 12 options)
 Per the standing innovation rule, 12 execution approaches were considered
@@ -67,6 +72,48 @@ Every load-bearing decision cites its governing source, per the rule set on
   and eval numbers reproducible with no keys and no spend. Real providers
   slot behind the same Provider interface. Honest limit: mock latency is
   simulated, so BENCH.md numbers measure the gateway, not a real LLM API.
+- **D8 — Auth opt-in, default off (component 5).** Huyen ch.7 (operations):
+  a serving system is not production-shaped without access control and
+  per-consumer accounting — but flipping auth on by default would break
+  every existing bench, test and OpsGraph caller. So, like the
+  transformer embedder (D3) and the Groq provider, it is selected by env
+  (`GW_AUTH_ENABLED=1` + `GW_API_KEYS`); unconfigured, behaviour is
+  unchanged and the full pre-existing suite passes untouched.
+- **D9 — API keys hashed at rest.** Kleppmann, *DDIA* ch.3 (storage):
+  what a store keeps should be the derived form the system actually
+  needs. The gateway needs only to *verify* a key, so it stores its
+  SHA-256 digest and compares digests with `hmac.compare_digest`
+  (constant-time, no early exit across entries). A config/DB leak yields
+  no usable credential. Plaintext keys exist only in the client's hands
+  and the operator's env at startup.
+- **D10 — Tenant is a cache partition key, not a filter.** Kleppmann
+  ch.6 (partitioning): isolation that depends on every read remembering
+  a filter is one forgotten filter away from a cross-tenant leak — the
+  same failure class as the entity guard (v3), one level up. The store
+  key is `(tenant_id, prompt)` in memory and in SQLite (primary key
+  migrated in place; pre-component-5 rows land in the "default"
+  tenant), so a lookup for tenant B cannot even *address* tenant A's
+  entry. Proven by test: identical prompt, tenant B gets a miss and a
+  fresh provider call, never A's cached answer — in-memory, end-to-end
+  through the gateway, and across a persisted restart.
+- **D11 — Tenant quota is not the rate limit.** Huyen ch.6 (inference
+  cost) + Kleppmann ch.11 (admission): the existing per-client token
+  bucket bounds one caller's *burst rate* (fairness — one noisy agent
+  cannot starve others). The per-tenant quota (`GW_TENANT_QUOTA_CAPACITY`)
+  is a separate bucket keyed by tenant that bounds a tenant's
+  *aggregate consumption across all its clients/keys* (budget / plan
+  limit — two keys of one tenant share one quota, unit-tested). Both
+  reject with 429, distinguished by the error body: `rate_limited` vs
+  `tenant_quota_exceeded`. Like the rate limiter, the quota is charged
+  at admission, before the cache — a cached answer still consumes
+  tenant budget, stated plainly rather than hidden.
+- **D12 — RBAC by least privilege on the operator surface.** Huyen
+  ch.7: the systems that *use* a model service are not the ones that
+  should *operate* it. Roles: `reader` (chat + stream), `operator`
+  (reader + cache invalidation, scoped to its own tenant), `admin`
+  (operator + `/metrics`, cross-tenant invalidation). Metrics are
+  admin-only because they aggregate every tenant's usage and cost.
+  `/health` stays open: it is a liveness probe carrying no tenant data.
 
 ## Failure log (kept, not hidden)
 - v1 backpressure test exposed a design subtlety: with `queue_max_waiting=0`
@@ -78,8 +125,12 @@ Every load-bearing decision cites its governing source, per the rule set on
 ## Known limits / next
 - In-memory state (cache, buckets, breakers) is per-process: horizontal
   scaling needs the Redis swap noted in option 4.
-- No auth beyond a client-id header; no streaming yet; no real provider
-  adapter yet. Each is a scoped next step, in that order.
+- Component 5 limits, stated plainly: keys come from env config at
+  startup — there is no key-rotation/revocation API and no SSO/OIDC
+  (Pedestal's public claims name SSO; this build implements local
+  API-key auth + RBAC only, and does not claim SSO). Quota and auth
+  state are per-process, like the rate limiter. The tenant quota is a
+  request-count bucket, not a token/cost budget.
 
 ## Failure log — additions from the first bench (2026-12-09)
 - Load-test client initially crashed on this machine's `no_proxy` env

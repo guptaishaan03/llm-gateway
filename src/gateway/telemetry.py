@@ -22,6 +22,7 @@ class RequestRecord:
     output_tokens: int = 0
     ttft_ms: float | None = None   # streaming only (component 4)
     cost_usd: float = 0.0
+    tenant_id: str = "default"     # component 5: isolation/accounting boundary
 
 class Telemetry:
     def __init__(self, max_records: int = 10000):
@@ -56,4 +57,8 @@ class Telemetry:
             "tokens_in": sum(r.input_tokens for r in ok),
             "tokens_out": sum(r.output_tokens for r in ok),
             "cost_usd_total": round(sum(r.cost_usd for r in ok), 6),
+            "tenant_quota_rejected": sum(1 for r in recs if r.status == "tenant_quota_exceeded"),
+            "unauthorized": sum(1 for r in recs if r.status == "unauthorized"),
+            "by_tenant": {t: sum(1 for r in ok if r.tenant_id == t)
+                          for t in {r.tenant_id for r in recs}},
         }
