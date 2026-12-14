@@ -38,9 +38,11 @@ Build standard: docs/IDEOLOGY.md (the five rules every session here follows).
 
 ## Next (queued, in order)
 
-- [ ] **Component 4 — streaming**: SSE responses through the gateway;
-  decide cache semantics for streams explicitly (cache the completed
-  response only, never partial tokens) and bench time-to-first-token.
+- [x] **Component 4 — streaming** (2026-12-14): SSE via
+  `POST /v1/chat/stream`; cache semantics as specced (completed responses
+  only, mid-stream failures cache nothing); TTFT in telemetry; bench in
+  BENCH.md / results/stream_bench.json. Cascade does not apply on the
+  streaming path yet.
 - [ ] **Component 5 — auth + tenant quotas + RBAC**: API keys per client,
   per-tenant cache isolation, role-based access on the invalidation and
   metrics endpoints. (RBAC added 2026-12-13: Pedestal's public deployment

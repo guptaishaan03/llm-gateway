@@ -3,7 +3,7 @@
 ![llm-gateway](docs/assets/hero.webp)
 
 [![CI](https://github.com/guptaishaan03/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/guptaishaan03/llm-gateway/actions/workflows/ci.yml)
-![tests](https://img.shields.io/badge/tests-43%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-48%20passing-brightgreen)
 ![eval](https://img.shields.io/badge/eval-pass%5Ek%201.0%20(oracle--graded)-brightgreen)
 ![python](https://img.shields.io/badge/python-3.12-blue)
 
@@ -22,6 +22,7 @@
 | Cascade routing vs expensive-only, at equal accuracy | **57.3% cheaper** |
 | Eval gate | pass^1 = pass^4 = **1.0**, independent oracle, mismatch 0 |
 | Real provider | Groq behind the chain (`GW_PROVIDER=groq`), live smoke 3/3 |
+| Streaming | SSE with cache-safe semantics — mid-stream failures cache **nothing**; TTFT tracked |
 
 ## How a request flows
 

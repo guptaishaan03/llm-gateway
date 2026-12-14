@@ -20,6 +20,7 @@ class RequestRecord:
     latency_ms: float
     input_tokens: int = 0
     output_tokens: int = 0
+    ttft_ms: float | None = None   # streaming only (component 4)
     cost_usd: float = 0.0
 
 class Telemetry:
@@ -41,7 +42,9 @@ class Telemetry:
         recs = list(self.records)
         ok = [r for r in recs if r.status == "ok"]
         lat = [r.latency_ms for r in ok]
+        ttfts = [r.ttft_ms for r in ok if r.ttft_ms is not None]
         return {
+            "ttft_p50_ms": round(Telemetry._pct(ttfts, 50), 2) if ttfts else None,
             "requests_total": len(recs),
             "requests_ok": len(ok),
             "errors": sum(1 for r in recs if r.status == "error"),

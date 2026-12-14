@@ -255,3 +255,26 @@ Grounding a real model in the ops systems is what the OpsGraph MCP tools
 are for; the mock ops responder remains the deterministic bench fixture.
 Production shape: direct SDK client, key in a secrets manager, same
 `complete()` interface.
+
+## Component 4 — streaming, 2026-12-14
+
+`POST /v1/chat/stream` (SSE: token / done / error events) with the cache
+semantics decided in the ROADMAP before building: a hit streams the
+cached answer in chunks; a miss streams provider tokens and caches
+**only the completed response** — a mid-stream failure caches nothing
+(unit-tested with a `__fail_mid__` hook that dies after two chunks).
+Fallback works only before the first chunk; once tokens flow, a failure
+propagates as an error event with the partial-token count. High-stakes
+hits keep verify-then-serve (verified first, then streamed). Telemetry
+now records TTFT (p50 in /metrics). Bench (`loadtest/stream_bench.py`,
+20 fresh prompts per arm, one gateway per arm — the first cut shared a
+gateway and the cache correctly served the second arm, which is how the
+bug was caught; `results/stream_bench.json`): non-stream latency
+**21.0 ms**, stream TTFT **20.7 ms**, stream total **58.2 ms**. Reading:
+the mock provider "generates" in one 20 ms sleep, so TTFT cannot beat
+the one-shot latency — the gateway adds ~0 overhead to first token, and
+the longer stream total is the mock's 5 ms-per-chunk pacing standing in
+for token generation. Real token-by-token providers are where TTFT wins;
+the Groq path chunks the completed text gateway-side (its helper has no
+streaming mode), so its TTFT includes the full completion — stated, not
+hidden. Cascade routing does not apply on the streaming path yet.

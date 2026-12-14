@@ -86,6 +86,13 @@ def ops_response(prompt: str) -> str | None:
         return f"Order entry confirmed: created order {oid} and sent it to the warehouse queue."
     return None
 
+def _word_chunks(text: str) -> list[str]:
+    """Split into word-sized chunks, spaces kept on the following word,
+    so ''.join(chunks) == text exactly."""
+    words = text.split(" ")
+    return [w if i == 0 else " " + w for i, w in enumerate(words)]
+
+
 class MockProvider:
     # price per 1k tokens (in, out) — illustrative, used for cost telemetry
     PRICES = {"mock-primary": (0.002, 0.006), "mock-secondary": (0.001, 0.003)}
@@ -96,13 +103,7 @@ class MockProvider:
         self.calls = 0
         self.failures = 0
 
-    async def complete(self, prompt: str) -> ProviderResult:
-        self.calls += 1
-        start = time.perf_counter()
-        await asyncio.sleep(self.latency_s)
-        if "__fail__" in prompt:
-            self.failures += 1
-            raise ProviderError(f"{self.name}: simulated provider failure")
+    def _respond(self, prompt: str) -> str:
         low = prompt.lower()
         text = ops_response(prompt)
         if text is None:
@@ -112,11 +113,38 @@ class MockProvider:
                     break
         if text is None:
             text = f"[{self.name}] Deterministic response to: {prompt.strip()[:120]}"
+        return text
+
+    async def complete(self, prompt: str) -> ProviderResult:
+        self.calls += 1
+        start = time.perf_counter()
+        await asyncio.sleep(self.latency_s)
+        if "__fail__" in prompt:
+            self.failures += 1
+            raise ProviderError(f"{self.name}: simulated provider failure")
+        text = self._respond(prompt)
         return ProviderResult(
             text=text, provider=self.name,
             input_tokens=estimate_tokens(prompt),
             output_tokens=estimate_tokens(text),
             latency_ms=(time.perf_counter() - start) * 1000)
+
+    async def stream(self, prompt: str):
+        """Yield the response in word chunks (component 4). __fail__
+        fails before the first chunk; __fail_mid__ fails after two
+        chunks — the mid-stream failure a gateway must never cache."""
+        self.calls += 1
+        await asyncio.sleep(self.latency_s)
+        if "__fail__" in prompt and "__fail_mid__" not in prompt:
+            self.failures += 1
+            raise ProviderError(f"{self.name}: simulated provider failure")
+        parts = _word_chunks(self._respond(prompt))
+        for i, part in enumerate(parts):
+            if "__fail_mid__" in prompt and i == 2:
+                self.failures += 1
+                raise ProviderError(f"{self.name}: simulated mid-stream failure")
+            yield part
+            await asyncio.sleep(0.005)
 
     def cost_usd(self, result: ProviderResult) -> float:
         pin, pout = self.PRICES.get(self.name, (0.002, 0.006))
@@ -153,6 +181,7 @@ class ProviderChain:
         self.providers = providers
         self.breaker = breaker
         self.fallbacks = 0
+        self.last_stream_provider: str | None = None
 
     async def complete(self, prompt: str) -> ProviderResult:
         last_err: Exception | None = None
@@ -168,6 +197,39 @@ class ProviderChain:
             except ProviderError as e:
                 self.breaker.record_failure(p.name)
                 last_err = e
+        raise ProviderError(f"all providers failed: {last_err}")
+
+    async def stream(self, prompt: str):
+        """Stream from the first healthy provider. Fallback is only
+        possible BEFORE the first chunk: once tokens have flowed, a
+        failure propagates (the client already holds a partial answer)
+        and the caller must not cache the partial text. The serving
+        provider's name lands on last_stream_provider."""
+        last_err: Exception | None = None
+        for i, p in enumerate(self.providers):
+            if self.breaker.is_open(p.name):
+                continue
+            try:
+                gen = p.stream(prompt)
+                first = await gen.__anext__()
+            except StopAsyncIteration:
+                continue
+            except ProviderError as e:
+                self.breaker.record_failure(p.name)
+                last_err = e
+                continue
+            self.last_stream_provider = p.name
+            if i > 0:
+                self.fallbacks += 1
+            try:
+                yield first
+                async for chunk in gen:
+                    yield chunk
+            except ProviderError:
+                self.breaker.record_failure(p.name)
+                raise
+            self.breaker.record_success(p.name)
+            return
         raise ProviderError(f"all providers failed: {last_err}")
 
 
@@ -295,3 +357,12 @@ class GroqProvider:
 
     def cost_usd(self, result: ProviderResult) -> float:
         return 0.0
+
+    async def stream(self, prompt: str):
+        """The connector helper returns whole completions, so the Groq
+        path streams gateway-side chunks of the finished text. Stated
+        plainly: TTFT on this path includes the full completion time;
+        the mock path is where streaming timing is benched."""
+        result = await self.complete(prompt)
+        for part in _word_chunks(result.text):
+            yield part

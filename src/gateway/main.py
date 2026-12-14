@@ -19,7 +19,8 @@ from .cache import SemanticCache
 from .config import Settings
 from .embeddings import make_embedder
 from .providers import (CircuitBreaker, GroqProvider, MockCheapProvider,
-                        MockProvider, ProviderChain, ProviderError, cheap_confidence)
+                        MockProvider, ProviderChain, ProviderError, _word_chunks,
+                        cheap_confidence, estimate_tokens)
 from .ratelimit import TokenBucketLimiter
 from .telemetry import RequestRecord, Telemetry
 
@@ -184,6 +185,80 @@ class Gateway:
                      "cache_hit": False, "cost_usd": round(cost, 6),
                      "latency_ms": round(result.latency_ms, 2)}, {}
 
+    async def handle_chat_stream(self, req: ChatRequest):
+        """Streaming twin of handle_chat (component 4). Yields event
+        dicts: token / done / error. Cache semantics, decided in the
+        ROADMAP before building: a hit streams the cached answer in
+        chunks; a miss streams provider tokens and caches ONLY the
+        completed response — a mid-stream failure caches nothing.
+        High-stakes hits keep verify-then-serve (verified first, then
+        streamed). Cascade routing does not apply on this path yet."""
+        start = time.perf_counter()
+        def record(status, provider=None, cache_hit=False, text="", ttft=None, cost=0.0):
+            self.telemetry.record(RequestRecord(
+                ts=time.time(), client_id=req.client_id, provider=provider,
+                cache_hit=cache_hit, status=status,
+                latency_ms=(time.perf_counter() - start) * 1000,
+                input_tokens=estimate_tokens(req.prompt),
+                output_tokens=estimate_tokens(text) if text else 0,
+                cost_usd=cost, ttft_ms=ttft))
+        allowed, retry = self.limiter.allow(req.client_id)
+        if not allowed:
+            record("rate_limited")
+            yield {"event": "error", "error": "rate_limited", "retry_after_s": round(retry, 2)}
+            return
+        hit = self.cache.get(req.prompt)
+        if hit is not None:
+            text = hit.response
+            if self.settings.verify_high_stakes and self._needs_verification(hit):
+                self.verifications += 1
+                try:
+                    fresh = await self.chain.complete(req.prompt)
+                except ProviderError:
+                    fresh = None
+                if fresh is not None and fresh.text != hit.response:
+                    self.verification_catches += 1
+                    self.cache.put(req.prompt, fresh.text, fresh.provider)
+                    text = fresh.text
+            ttft = None
+            for part in _word_chunks(text):
+                if ttft is None:
+                    ttft = (time.perf_counter() - start) * 1000
+                yield {"event": "token", "text": part}
+            record("ok", provider=hit.provider, cache_hit=True, text=text, ttft=ttft)
+            yield {"event": "done", "provider": hit.provider, "cache_hit": True,
+                   "ttft_ms": round(ttft or 0.0, 2),
+                   "latency_ms": round((time.perf_counter() - start) * 1000, 2)}
+            return
+        if self._waiting >= self.settings.queue_max_waiting:
+            record("backpressure")
+            yield {"event": "error", "error": "backpressure"}
+            return
+        self._waiting += 1
+        parts: list[str] = []
+        ttft = None
+        try:
+            async with self._sem:
+                async for chunk in self.chain.stream(req.prompt):
+                    if ttft is None:
+                        ttft = (time.perf_counter() - start) * 1000
+                    parts.append(chunk)
+                    yield {"event": "token", "text": chunk}
+        except ProviderError as e:
+            record("error", provider=self.chain.last_stream_provider)
+            yield {"event": "error", "error": "provider_error", "detail": str(e),
+                   "partial_tokens": len(parts)}
+            return
+        finally:
+            self._waiting -= 1
+        text = "".join(parts)
+        provider = self.chain.last_stream_provider
+        self.cache.put(req.prompt, text, provider)
+        record("ok", provider=provider, text=text, ttft=ttft)
+        yield {"event": "done", "provider": provider, "cache_hit": False,
+               "ttft_ms": round(ttft or 0.0, 2),
+               "latency_ms": round((time.perf_counter() - start) * 1000, 2)}
+
 def create_app(gateway: Gateway | None = None) -> FastAPI:
     gw = gateway or Gateway()
     app = FastAPI(title="LLM Gateway / Agent Runtime", version="0.1.0")
@@ -206,6 +281,20 @@ def create_app(gateway: Gateway | None = None) -> FastAPI:
     async def invalidate(req: InvalidateRequest):
         n = gw.cache.invalidate(entity_type=req.entity_type, intent=req.intent, all_entries=req.all)
         return {"invalidated": n, "reason": req.reason, "entries_remaining": len(gw.cache._store)}
+
+    @app.post("/v1/chat/stream")
+    async def chat_stream(req: ChatRequest, request: Request):
+        if req.client_id == "default":
+            key = request.headers.get("x-api-key")
+            if key:
+                req = ChatRequest(prompt=req.prompt, client_id=key)
+        import json as _json
+        from fastapi.responses import StreamingResponse
+        async def sse():
+            async for ev in gw.handle_chat_stream(req):
+                event = ev.pop("event")
+                yield f"event: {event}\ndata: {_json.dumps(ev)}\n\n"
+        return StreamingResponse(sse(), media_type="text/event-stream")
 
     @app.get("/metrics")
     async def metrics():
