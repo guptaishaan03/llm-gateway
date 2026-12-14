@@ -45,9 +45,10 @@ Build standard: docs/IDEOLOGY.md (the five rules every session here follows).
   per-tenant cache isolation, role-based access on the invalidation and
   metrics endpoints. (RBAC added 2026-12-13: Pedestal's public deployment
   claims name SSO + role-based access.)
-- [ ] **OpsGraph W8 — Predictions agent** (lives in the ops-agents repo):
-  the gateway side needs nothing new; listed here because the pair ships
-  as one story.
+- [x] **OpsGraph W8 — Predictions agent** (built 2026-12-14 in the
+  ops-agents repo): backtest gate on held-out months (challenger MAE
+  0.3414d vs incumbent 0.8396d, simulated history) + human-approved
+  champion/challenger promotion. The gateway side needed nothing new.
 
 ## Later / conditional
 
