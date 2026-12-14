@@ -25,17 +25,7 @@
 
 ## How a request flows
 
-```mermaid
-flowchart LR
-    A[Client] --> B[Rate limiter]
-    B --> C{Entity-guarded cache}
-    C -->|hit, verified| D[Response]
-    C -->|miss| E[Bounded queue]
-    E --> F[Cascade router]
-    F --> G[Provider chain]
-    G --> D
-    D --> H[Telemetry]
-```
+![How a request flows](docs/assets/flow.svg)
 
 The request path in the order the code runs it: rate limit first, then
 the entity-guarded cache, then the bounded queue, the cascade router and
