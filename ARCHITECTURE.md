@@ -104,9 +104,18 @@ Every load-bearing decision cites its governing source, per the rule set on
   *aggregate consumption across all its clients/keys* (budget / plan
   limit — two keys of one tenant share one quota, unit-tested). Both
   reject with 429, distinguished by the error body: `rate_limited` vs
-  `tenant_quota_exceeded`. Like the rate limiter, the quota is charged
-  at admission, before the cache — a cached answer still consumes
-  tenant budget, stated plainly rather than hidden.
+  `tenant_quota_exceeded`. **Charging rule (revised 2026-12-15, user
+  decision, superseding the original admission-charging design): the
+  quota counts provider work only — it is charged on a cache miss and
+  on a verify-then-serve fetch, and cache hits are FREE.** Rationale:
+  the quota is a consumption budget, and a hit consumes nothing (its
+  telemetry cost is already $0); charging for hits would tax exactly
+  the behaviour the gateway exists to create. Abuse is still bounded:
+  the per-client rate limiter charges every request, hits included,
+  so a tenant cannot hammer the cache at unbounded rate. The original
+  rule (charged at admission, hits included) was probed on 2026-12-14:
+  a tenant with capacity 3 burned its whole budget on 1 miss + 2 hits;
+  the user chose this revision the same week.
 - **D12 — RBAC by least privilege on the operator surface.** Huyen
   ch.7: the systems that *use* a model service are not the ones that
   should *operate* it. Roles: `reader` (chat + stream), `operator`

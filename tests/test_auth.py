@@ -216,3 +216,43 @@ def test_auth_disabled_by_default_is_the_old_gateway():
     c = TestClient(create_app(Gateway(Settings())))
     assert c.get("/metrics").status_code == 200  # open, as before
     assert c.post("/v1/cache/invalidate", json={"all": True}).status_code == 200
+
+
+# --- quota charging rule (D11 revised 2026-12-15): hits are free ---------
+
+def _quota_gw():
+    return Gateway(auth_settings(tenant_quota_capacity=2,
+                                 tenant_quota_refill_per_s=0.01,
+                                 rate_capacity=100, rate_refill_per_s=100.0))
+
+
+def test_cache_hits_do_not_consume_tenant_quota():
+    gw = _quota_gw()
+    s, b, _ = run(gw.handle_chat(ChatRequest(prompt=PROMPT), principal("rk-reader")))
+    assert s == 200 and b["cache_hit"] is False          # miss: charge 1
+    for _ in range(3):                                    # hits: free, unlimited
+        s, b, _ = run(gw.handle_chat(ChatRequest(prompt=PROMPT), principal("rk-reader")))
+        assert s == 200 and b["cache_hit"] is True
+    s, b, _ = run(gw.handle_chat(ChatRequest(prompt="capital of Japan?"), principal("rk-reader")))
+    assert s == 200 and b["cache_hit"] is False           # miss: charge 2 (budget spent)
+    s, b, _ = run(gw.handle_chat(ChatRequest(prompt="boiling point of water?"), principal("rk-reader")))
+    assert s == 429 and b["error"] == "tenant_quota_exceeded"
+    # ...and the cached answer is STILL served free after exhaustion
+    s, b, _ = run(gw.handle_chat(ChatRequest(prompt=PROMPT), principal("rk-reader")))
+    assert s == 200 and b["cache_hit"] is True
+
+
+def test_stream_hits_are_free_and_misses_charge_quota():
+    gw = _quota_gw()
+
+    async def stream(prompt):
+        return [ev async for ev in gw.handle_chat_stream(
+            ChatRequest(prompt=prompt), principal("rk-reader"))]
+    evs = run(stream(PROMPT))
+    assert evs[-1]["event"] == "done" and evs[-1]["cache_hit"] is False   # charge 1
+    evs = run(stream("capital of Japan?"))
+    assert evs[-1]["event"] == "done"                                     # charge 2
+    evs = run(stream(PROMPT))                                             # hit: free
+    assert evs[-1]["event"] == "done" and evs[-1]["cache_hit"] is True
+    evs = run(stream("boiling point of water?"))                          # miss: no budget
+    assert evs[-1]["event"] == "error" and evs[-1]["error"] == "tenant_quota_exceeded"

@@ -130,13 +130,10 @@ class Gateway:
                 input_tokens=result.input_tokens if result else 0,
                 output_tokens=result.output_tokens if result else 0,
                 cost_usd=cost, tenant_id=tenant_id))
-        # 0. per-tenant quota (aggregate budget; see __init__ note)
-        if self.quota is not None:
-            allowed, retry = self.quota.allow(tenant_id)
-            if not allowed:
-                done("tenant_quota_exceeded")
-                return 429, {"error": "tenant_quota_exceeded", "tenant_id": tenant_id,
-                             "retry_after_s": round(retry, 2)}, {"Retry-After": str(max(1, round(retry)))}
+        # Per-tenant quota is charged at the provider-work points below
+        # (cache miss, or a verify-then-serve fetch) — cache hits are
+        # FREE (D11 as revised 2026-12-15, user decision). The per-client
+        # rate limiter still bounds every request's rate, hits included.
         # 1. rate limit (per client)
         allowed, retry = self.limiter.allow(client_id)
         if not allowed:
@@ -147,7 +144,14 @@ class Gateway:
         if hit is not None:
             if self.settings.verify_high_stakes and self._needs_verification(hit):
                 # verify-then-serve: ask the provider anyway; serve the
-                # cached answer only if the fresh answer agrees
+                # cached answer only if the fresh answer agrees. The
+                # verification fetch is provider work: it consumes quota.
+                if self.quota is not None:
+                    allowed, retry = self.quota.allow(tenant_id)
+                    if not allowed:
+                        done("tenant_quota_exceeded")
+                        return 429, {"error": "tenant_quota_exceeded", "tenant_id": tenant_id,
+                                     "retry_after_s": round(retry, 2)}, {"Retry-After": str(max(1, round(retry)))}
                 self.verifications += 1
                 try:
                     fresh = await self.chain.complete(req.prompt)
@@ -170,6 +174,14 @@ class Gateway:
             done("ok", provider=hit.provider, cache_hit=True)
             return 200, {"response": hit.response, "provider": hit.provider,
                          "cache_hit": True, "cost_usd": 0.0}, {}
+        # quota: a miss is provider work — charge it here, after the
+        # cache has had its chance to serve the request for free
+        if self.quota is not None:
+            allowed, retry = self.quota.allow(tenant_id)
+            if not allowed:
+                done("tenant_quota_exceeded")
+                return 429, {"error": "tenant_quota_exceeded", "tenant_id": tenant_id,
+                             "retry_after_s": round(retry, 2)}, {"Retry-After": str(max(1, round(retry)))}
         # 3. bounded queue / backpressure (delay policy sheds at dequeue,
         # below, where sojourn time is known — CoDel drops at the head)
         if self._waiting >= self.settings.queue_max_waiting:
@@ -251,13 +263,6 @@ class Gateway:
                 input_tokens=estimate_tokens(req.prompt),
                 output_tokens=estimate_tokens(text) if text else 0,
                 cost_usd=cost, ttft_ms=ttft, tenant_id=tenant_id))
-        if self.quota is not None:
-            allowed, retry = self.quota.allow(tenant_id)
-            if not allowed:
-                record("tenant_quota_exceeded")
-                yield {"event": "error", "error": "tenant_quota_exceeded",
-                       "retry_after_s": round(retry, 2)}
-                return
         allowed, retry = self.limiter.allow(client_id)
         if not allowed:
             record("rate_limited")
@@ -267,6 +272,14 @@ class Gateway:
         if hit is not None:
             text = hit.response
             if self.settings.verify_high_stakes and self._needs_verification(hit):
+                # the verification fetch is provider work: it consumes quota
+                if self.quota is not None:
+                    allowed, retry = self.quota.allow(tenant_id)
+                    if not allowed:
+                        record("tenant_quota_exceeded")
+                        yield {"event": "error", "error": "tenant_quota_exceeded",
+                               "retry_after_s": round(retry, 2)}
+                        return
                 self.verifications += 1
                 try:
                     fresh = await self.chain.complete(req.prompt)
@@ -286,6 +299,15 @@ class Gateway:
                    "ttft_ms": round(ttft or 0.0, 2),
                    "latency_ms": round((time.perf_counter() - start) * 1000, 2)}
             return
+        # quota: a miss is provider work — charge after the cache's
+        # chance to serve it free (D11 revised); hits never reach here
+        if self.quota is not None:
+            allowed, retry = self.quota.allow(tenant_id)
+            if not allowed:
+                record("tenant_quota_exceeded")
+                yield {"event": "error", "error": "tenant_quota_exceeded",
+                       "retry_after_s": round(retry, 2)}
+                return
         if self._waiting >= self.settings.queue_max_waiting:
             record("backpressure")
             yield {"event": "error", "error": "backpressure"}
